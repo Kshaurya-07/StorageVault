@@ -22,7 +22,6 @@ Each user connects their own Telegram account. Files are stored in that account'
 - [Deployment](#deployment)
 - [Environment Variables](#environment-variables)
 - [Contributing](#contributing)
-- [License](#license)
 - [Author](#author)
 
 ## Overview
@@ -288,10 +287,6 @@ The start command applies pending database migrations before starting the server
 
 Set `NODE_ENV=production` and `NEXT_PUBLIC_APP_URL` to the production URL in the Render environment settings.
 
-### Docker
-
-The repository includes a multi-stage Dockerfile that builds the Next.js application and runs it with Node 20 Alpine. Refer to that Dockerfile in the repository for the current, complete version.
-
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -315,10 +310,6 @@ Replace all placeholder values with your own secrets. Do not commit real secrets
 ## Contributing
 
 Issues and pull requests are welcome. Please avoid committing secrets, real credentials, or example keys, and keep security-related changes focused and well tested.
-
-## License
-
-This project is licensed under the MIT License. See the LICENSE file in the repository for details.
 
 ## Author
 
