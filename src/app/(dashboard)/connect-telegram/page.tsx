@@ -536,7 +536,7 @@ export default function ConnectTelegramPage() {
                   </div>
                   <p className="text-xs text-neutral-500 mt-1">
                     Pick your country code, then enter your number — it will be
-                    sent as +{country.dial} {phoneNumber.trim() || "…"}.
+                    sent as +{country.dial} 9XXXXXXXXX.
                   </p>
                 </div>
 
