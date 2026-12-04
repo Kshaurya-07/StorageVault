@@ -273,6 +273,32 @@ export interface DotMatrixOptions {
   scattered?: boolean;
 }
 
+function applyScatterToParticles(
+  particles: DotParticle[],
+  w: number,
+  cs: number,
+): void {
+  const h = cs * 7;
+  const pad = cs * 0.45;
+  const spreadX = Math.min(w * 0.28, cs * 14);
+  const spreadY = h * 0.48;
+
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    if (p.on) {
+      p.x = Math.min(w - pad, Math.max(pad, p.hx + (Math.random() * 2 - 1) * spreadX));
+      p.y = Math.min(h - pad, Math.max(pad, p.hy + (Math.random() * 2 - 1) * spreadY));
+      p.vx = (Math.random() - 0.5) * cs * 0.75;
+      p.vy = (Math.random() - 0.5) * cs * 0.55;
+    } else {
+      p.x = p.hx;
+      p.y = p.hy;
+      p.vx = 0;
+      p.vy = 0;
+    }
+  }
+}
+
 /** Build the dot-matrix particle array for the interactive STORAGEVAULT footer. */
 export function createDotMatrix(
   canvas: HTMLCanvasElement,
@@ -285,11 +311,6 @@ export function createDotMatrix(
   const h = cs * 7;
   canvas.style.height = `${h}px`;
 
-  const pad = cs * 0.45;
-  const spreadX = Math.min(w * 0.28, cs * 14);
-  const spreadY = h * 0.48;
-  const scattered = Boolean(options.scattered);
-
   const particles: DotParticle[] = [];
   DOT_WORD.split("").forEach((ch, letterIdx) => {
     const rows = DOT_GLYPHS[ch]?.split("|") ?? [];
@@ -297,35 +318,35 @@ export function createDotMatrix(
       for (let x = 0; x < 5; x++) {
         const hx = (letterIdx * 6 + x + 0.5) * cs;
         const hy = (y + 0.5) * cs;
-        const on = row[x] === "#";
-
-        let px = hx;
-        let py = hy;
-        let vx = 0;
-        let vy = 0;
-
-        if (scattered && on) {
-          px = Math.min(w - pad, Math.max(pad, hx + (Math.random() * 2 - 1) * spreadX));
-          py = Math.min(h - pad, Math.max(pad, hy + (Math.random() * 2 - 1) * spreadY));
-          vx = (Math.random() - 0.5) * cs * 0.75;
-          vy = (Math.random() - 0.5) * cs * 0.55;
-        }
-
         particles.push({
           hx,
           hy,
-          x: px,
-          y: py,
-          vx,
-          vy,
-          on,
+          x: hx,
+          y: hy,
+          vx: 0,
+          vy: 0,
+          on: row[x] === "#",
           accent: (letterIdx * 7 + y * 3 + x) % 17 === 0,
         });
       }
     });
   });
 
+  if (options.scattered) {
+    applyScatterToParticles(particles, w, cs);
+  }
+
   return particles;
+}
+
+/** Re-scatter dot-matrix particles in place so the footer entrance can replay. */
+export function scatterDotMatrix(
+  canvas: HTMLCanvasElement,
+  particles: DotParticle[],
+): void {
+  const w = canvas.clientWidth;
+  if (w <= 0 || particles.length === 0) return;
+  applyScatterToParticles(particles, w, w / DOT_MATRIX_COLS);
 }
 
 export interface StepDotMatrixOptions {

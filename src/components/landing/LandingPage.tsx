@@ -8,6 +8,7 @@ import {
   renderCardArt,
   renderHeroTerrain,
   renderSecurityCity,
+  scatterDotMatrix,
   stepDotMatrix,
   type DotParticle,
 } from "./isometricCanvas";
@@ -180,19 +181,27 @@ export default function LandingPage() {
         renderSecurityCity(cityCanvasRef.current, scrollProgress(citySectionRef.current));
       }
 
-      if (dotsCanvasRef.current && isInViewport(dotsCanvasRef.current)) {
-        const dotsRect = dotsCanvasRef.current.getBoundingClientRect();
-        if (!footerRevealStarted && dotsRect.top < window.innerHeight * 0.92) {
-          footerRevealStarted = true;
-          footerRevealTs = timestamp || performance.now();
+      if (dotsCanvasRef.current) {
+        if (isInViewport(dotsCanvasRef.current)) {
+          const dotsRect = dotsCanvasRef.current.getBoundingClientRect();
+          if (!footerRevealStarted && dotsRect.top < window.innerHeight * 0.92) {
+            footerRevealStarted = true;
+            footerRevealTs = timestamp || performance.now();
+          }
+          const elapsedSinceReveal = (timestamp || performance.now()) - footerRevealTs;
+          const isAssembling = footerRevealStarted && !reducedMotion && elapsedSinceReveal < 1600;
+          stepDotMatrix(dotsCanvasRef.current, dotParticles, pointerX, pointerY, {
+            animate: footerRevealStarted,
+            spring: isAssembling ? 0.022 : 0.06,
+            damping: isAssembling ? 0.9 : 0.82,
+          });
+        } else if (!reducedMotion && footerRevealStarted) {
+          footerRevealStarted = false;
+          footerRevealTs = 0;
+          pointerX = -999;
+          pointerY = -999;
+          scatterDotMatrix(dotsCanvasRef.current, dotParticles);
         }
-        const elapsedSinceReveal = (timestamp || performance.now()) - footerRevealTs;
-        const isAssembling = footerRevealStarted && !reducedMotion && elapsedSinceReveal < 1600;
-        stepDotMatrix(dotsCanvasRef.current, dotParticles, pointerX, pointerY, {
-          animate: footerRevealStarted,
-          spring: isAssembling ? 0.022 : 0.06,
-          damping: isAssembling ? 0.9 : 0.82,
-        });
       }
 
       const midpoint = window.innerHeight * 0.45;
