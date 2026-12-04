@@ -184,14 +184,26 @@ async function handleUpload(req: NextRequest) {
   // file contents, or other sensitive values.
   let stage = "auth";
   let logPrefix = "[upload]";
+  // Log at entry so a stall before auth (or a request that never reaches
+  // the handler) is distinguishable from a stall inside a later stage.
+  console.log("[upload] request received");
   try {
     const session = await getCurrentUser(req);
     if (!session) {
+      // The request body was never read — cancel it so the 401 response
+      // is not delayed waiting for an unconsumed upload stream.
+      try {
+        await req.body?.cancel();
+      } catch {
+        /* body already closed/disturbed — ignore */
+      }
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    console.log(`[upload] auth ok user=${session.userId}`);
 
     // Check user's Telegram connection
     stage = "telegram-connection-check";
+    console.log("[upload] stage telegram-connection-check");
     const conn = await prisma.telegramConnection.findUnique({
       where: { userId: session.userId },
     });
@@ -230,6 +242,7 @@ async function handleUpload(req: NextRequest) {
     // (prevents OOM on multi-GB uploads). The temp file is always cleaned
     // up in the finally block below.
     stage = "parse-upload";
+    console.log("[upload] stage parse-upload starting");
     let parsed: ParsedUpload | null = null;
     try {
       parsed = await parseMultipartUpload(req);
