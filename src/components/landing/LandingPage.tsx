@@ -344,6 +344,9 @@ export default function LandingPage() {
               <Link href="/register" className={`${styles.btn} ${styles.btnPrimary}`}>
                 Create your vault ↗
               </Link>
+              <Link href="/login" className={styles.btn}>
+                Log in
+              </Link>
               <a href="#orbit" className={styles.btn}>
                 See how it works
               </a>
