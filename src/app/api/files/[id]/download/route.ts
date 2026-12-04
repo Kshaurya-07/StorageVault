@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { getTelegramService } from "@/lib/telegram/telegramService";
+import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
 import { decryptData } from "@/lib/crypto";
 import { assembleChunkedDownload } from "@/lib/chunkedUpload";
 
@@ -55,11 +56,7 @@ export async function GET(
       where: { userId: session.userId },
     });
 
-    if (
-      !conn ||
-      conn.connectionStatus !== "CONNECTED" ||
-      !conn.encryptedSessionReference
-    ) {
+    if (!isTelegramConnected(conn)) {
       return NextResponse.json(
         {
           error:
@@ -70,7 +67,7 @@ export async function GET(
     }
 
     // 3. Decrypt user's personal MTProto session string
-    const sessionString = decryptData(conn.encryptedSessionReference);
+    const sessionString = decryptData(conn.encryptedSessionReference!);
 
     // 4. Download file from user's personal Saved Messages
     const telegramService = await getTelegramService();
@@ -164,11 +161,7 @@ async function downloadChunkedFile(
     const conn = await prisma.telegramConnection.findUnique({
       where: { userId },
     });
-    if (
-      !conn ||
-      conn.connectionStatus !== "CONNECTED" ||
-      !conn.encryptedSessionReference
-    ) {
+    if (!isTelegramConnected(conn)) {
       return NextResponse.json(
         {
           error:
@@ -180,7 +173,7 @@ async function downloadChunkedFile(
 
     let sessionString: string;
     try {
-      sessionString = decryptData(conn.encryptedSessionReference);
+      sessionString = decryptData(conn.encryptedSessionReference!);
     } catch {
       return NextResponse.json(
         { error: "Failed to decrypt Telegram authorization." },

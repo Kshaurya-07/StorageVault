@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { getTelegramService } from "@/lib/telegram/telegramService";
+import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
 import { decryptData } from "@/lib/crypto";
 import { detectCategory } from "@/lib/fileCategories";
 import { FileCategory } from "@/lib/types";
@@ -208,11 +209,7 @@ async function handleUpload(req: NextRequest) {
       where: { userId: session.userId },
     });
 
-    if (
-      !conn ||
-      conn.connectionStatus !== "CONNECTED" ||
-      !conn.encryptedSessionReference
-    ) {
+    if (!isTelegramConnected(conn)) {
       return NextResponse.json(
         {
           error:
@@ -227,7 +224,7 @@ async function handleUpload(req: NextRequest) {
     stage = "decrypt-session";
     let sessionString: string;
     try {
-      sessionString = decryptData(conn.encryptedSessionReference);
+      sessionString = decryptData(conn.encryptedSessionReference!);
     } catch {
       return NextResponse.json(
         {

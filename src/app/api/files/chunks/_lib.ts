@@ -7,6 +7,7 @@ import {
   rateLimitedResponse,
 } from "@/lib/rateLimit";
 import { ChunkedUploadError } from "@/lib/chunkedUpload";
+import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
 import type { UserSession } from "@/lib/types";
 
 /**
@@ -36,18 +37,14 @@ export async function requireTelegramSessionString(
   const conn = await prisma.telegramConnection.findUnique({
     where: { userId },
   });
-  if (
-    !conn ||
-    conn.connectionStatus !== "CONNECTED" ||
-    !conn.encryptedSessionReference
-  ) {
+  if (!isTelegramConnected(conn)) {
     throw new ChunkedUploadError(
       "GONE",
       "Telegram account is not connected. Please connect your personal Telegram account to enable Saved Messages storage."
     );
   }
   try {
-    return decryptData(conn.encryptedSessionReference);
+    return decryptData(conn.encryptedSessionReference!);
   } catch {
     throw new ChunkedUploadError(
       "GONE",

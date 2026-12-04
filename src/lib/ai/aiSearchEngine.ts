@@ -13,11 +13,16 @@ import { parseNaturalLanguageQuery, ParsedQuery } from "./queryParser";
 export async function executeAiSearch(params: {
   userId: string;
   query: string;
+  /** English translation of the query (when the user typed another language). */
+  translatedQuery?: string | null;
+  detectedLanguage?: string | null;
 }): Promise<AiSearchResult> {
-  const { userId, query } = params;
+  const { userId, query, translatedQuery, detectedLanguage } = params;
   if (!query || query.trim() === "") {
     return {
       query: "",
+      translatedQuery: null,
+      detectedLanguage: null,
       parsedFilters: {},
       explanation: "Please enter a search prompt.",
       matchedFiles: [],
@@ -25,7 +30,20 @@ export async function executeAiSearch(params: {
     };
   }
 
-  const parsed: ParsedQuery = parseNaturalLanguageQuery(query);
+  // Filters (category / size / date) come from the English text, because
+  // the deterministic parser only understands English. When a translation
+  // exists, parse it; otherwise parse the raw query.
+  const effectiveQuery = translatedQuery?.trim() ? translatedQuery : query;
+  const parsed: ParsedQuery = parseNaturalLanguageQuery(effectiveQuery);
+
+  // Keywords merge both: translated keywords match English filenames,
+  // original keywords match files actually named in the user's language.
+  if (translatedQuery?.trim() && translatedQuery.trim() !== query.trim()) {
+    const originalParsed = parseNaturalLanguageQuery(query);
+    for (const kw of originalParsed.keywords) {
+      if (!parsed.keywords.includes(kw)) parsed.keywords.push(kw);
+    }
+  }
 
   // 1. Build deterministic SQL / Prisma query strictly scoped to ownerUserId
   const whereClause: any = {
@@ -162,6 +180,8 @@ export async function executeAiSearch(params: {
 
   return {
     query,
+    translatedQuery: translatedQuery ?? null,
+    detectedLanguage: detectedLanguage ?? null,
     parsedFilters: {
       categories: parsed.categories,
       minSizeBytes: parsed.minSizeBytes,

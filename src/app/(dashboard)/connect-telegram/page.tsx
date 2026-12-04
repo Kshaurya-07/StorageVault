@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Header from "@/components/Header";
 import Bridge3DConduit from "@/components/3d/Bridge3DConduit";
+import { COUNTRY_DIAL_CODES, DEFAULT_COUNTRY, toE164, type CountryDialCode } from "@/lib/countryDialCodes";
 import {
   Send,
   ShieldCheck,
@@ -13,6 +14,8 @@ import {
   Lock,
   Loader2,
   LogOut,
+  ChevronDown,
+  Search,
 } from "lucide-react";
 
 // Bounded request timeouts so no Telegram request can hang forever
@@ -41,6 +44,7 @@ export default function ConnectTelegramPage() {
     firstName?: string;
     phoneNumber?: string;
     connectedAt?: string;
+    pendingVerification?: boolean;
   }>({
     connected: false,
     status: "DISCONNECTED",
@@ -50,9 +54,17 @@ export default function ConnectTelegramPage() {
   const [step, setStep] = useState<"phone" | "code" | "2fa" | "connected">("phone");
 
   // Form states
+  const [country, setCountry] = useState<CountryDialCode>(DEFAULT_COUNTRY);
+  const [countryPickerOpen, setCountryPickerOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState("");
+  const countryPickerRef = useRef<HTMLDivElement | null>(null);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [phoneCode, setPhoneCode] = useState("");
   const [cloudPassword, setCloudPassword] = useState("");
+
+  const notifyStatusChanged = () => {
+    window.dispatchEvent(new CustomEvent("vault:telegram-status-changed"));
+  };
 
   const fetchStatus = async () => {
     setLoading(true);
@@ -66,7 +78,12 @@ export default function ConnectTelegramPage() {
       if (res.ok) {
         const data = await res.json();
         setStatus(data);
-        if (data.connected) {
+        // A pending code wins over the connected state: the user asked
+        // for a fresh code (re-link), so show the code step even though
+        // the previous session is still linked.
+        if (data.pendingVerification) {
+          setStep("code");
+        } else if (data.connected) {
           setStep("connected");
         } else if (data.status === "PENDING_CODE") {
           setStep("code");
@@ -93,20 +110,54 @@ export default function ConnectTelegramPage() {
 
   useEffect(() => {
     fetchStatus();
+    // Re-check when the user comes back to this tab, so the step never
+    // stays stuck on "phone" after linking elsewhere.
+    const onFocus = () => fetchStatus();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
   }, []);
+
+  // Close the country picker on outside click / Escape.
+  useEffect(() => {
+    if (!countryPickerOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (
+        countryPickerRef.current &&
+        !countryPickerRef.current.contains(e.target as Node)
+      ) {
+        setCountryPickerOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCountryPickerOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [countryPickerOpen]);
 
   // Step 1: Send verification code
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
+
+    // Combine the picked country code with the national number into E.164.
+    const fullNumber = toE164(country.dial, phoneNumber);
+    if (!/^\+[1-9]\d{7,14}$/.test(fullNumber)) {
+      setError("Please enter a valid phone number for the selected country.");
+      return;
+    }
     setSubmitting(true);
 
     try {
       const res = await fetch("/api/telegram/send-code", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phoneNumber }),
+        body: JSON.stringify({ phoneNumber: fullNumber }),
         signal: AbortSignal.timeout(ACTION_TIMEOUT_MS),
       });
       const data = await res.json();
@@ -151,6 +202,7 @@ export default function ConnectTelegramPage() {
         setSuccessMsg("Two-step verification cloud password required.");
       } else {
         setSuccessMsg("Telegram account connected successfully!");
+        notifyStatusChanged();
         fetchStatus();
       }
     } catch (err) {
@@ -184,6 +236,7 @@ export default function ConnectTelegramPage() {
         setError(data.error || "2FA verification failed.");
       } else {
         setSuccessMsg("2FA verified and account connected!");
+        notifyStatusChanged();
         fetchStatus();
       }
     } catch (err) {
@@ -216,6 +269,7 @@ export default function ConnectTelegramPage() {
       if (res.ok) {
         setSuccessMsg("Telegram account disconnected.");
         setStep("phone");
+        notifyStatusChanged();
         fetchStatus();
       }
     } catch (err) {
@@ -379,21 +433,110 @@ export default function ConnectTelegramPage() {
               <form onSubmit={handleSendCode} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
-                    Phone Number with Country Code
+                    Phone Number
                   </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="tel"
-                      required
-                      placeholder="+1234567890"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
-                    />
+                  <div className="flex gap-2">
+                    {/* Country-code picker */}
+                    <div className="relative shrink-0" ref={countryPickerRef}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCountrySearch("");
+                          setCountryPickerOpen((v) => !v);
+                        }}
+                        aria-haspopup="listbox"
+                        aria-expanded={countryPickerOpen}
+                        className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-xs text-white font-semibold hover:border-neutral-600 focus:outline-none focus:border-neutral-500 transition min-h-[42px]"
+                      >
+                        <span className="font-mono">+{country.dial}</span>
+                        <span className="text-neutral-500 text-[10px]">{country.iso}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-neutral-500 transition-transform ${
+                            countryPickerOpen ? "rotate-180" : ""
+                          }`}
+                        />
+                      </button>
+                      {countryPickerOpen && (
+                        <div className="absolute left-0 top-full mt-2 w-72 max-w-[80vw] rounded-xl border border-neutral-700 bg-neutral-900 shadow-2xl z-40 overflow-hidden">
+                          <div className="relative border-b border-neutral-800">
+                            <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              autoFocus
+                              placeholder="Search country or code…"
+                              value={countrySearch}
+                              onChange={(e) => setCountrySearch(e.target.value)}
+                              className="w-full bg-neutral-900 pl-9 pr-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none"
+                            />
+                          </div>
+                          <ul
+                            role="listbox"
+                            className="max-h-64 overflow-y-auto py-1"
+                          >
+                            {COUNTRY_DIAL_CODES.filter((c) => {
+                              const q = countrySearch.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                c.name.toLowerCase().includes(q) ||
+                                c.dial.includes(q.replace(/^\+/, "")) ||
+                                c.iso.toLowerCase().includes(q)
+                              );
+                            }).map((c) => (
+                              <li key={c.iso + c.dial}>
+                                <button
+                                  type="button"
+                                  role="option"
+                                  aria-selected={c.iso === country.iso && c.dial === country.dial}
+                                  onClick={() => {
+                                    setCountry(c);
+                                    setCountryPickerOpen(false);
+                                  }}
+                                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left hover:bg-neutral-800 transition ${
+                                    c.iso === country.iso && c.dial === country.dial
+                                      ? "text-white font-semibold bg-neutral-800"
+                                      : "text-neutral-300"
+                                  }`}
+                                >
+                                  <span className="truncate">{c.name}</span>
+                                  <span className="font-mono text-neutral-400 shrink-0">
+                                    +{c.dial}
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                            {COUNTRY_DIAL_CODES.filter((c) => {
+                              const q = countrySearch.trim().toLowerCase();
+                              if (!q) return true;
+                              return (
+                                c.name.toLowerCase().includes(q) ||
+                                c.dial.includes(q.replace(/^\+/, "")) ||
+                                c.iso.toLowerCase().includes(q)
+                              );
+                            }).length === 0 && (
+                              <li className="px-3 py-3 text-xs text-neutral-500">
+                                No country matches “{countrySearch}”.
+                              </li>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                    <div className="relative flex-1 min-w-0">
+                      <Phone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="tel"
+                        required
+                        inputMode="tel"
+                        placeholder="98765 43210"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                      />
+                    </div>
                   </div>
                   <p className="text-xs text-neutral-500 mt-1">
-                    Include country code (+1 for US, +91 for India, +44 for UK, etc.)
+                    Pick your country code, then enter your number — it will be
+                    sent as +{country.dial} {phoneNumber.trim() || "…"}.
                   </p>
                 </div>
 
@@ -420,6 +563,13 @@ export default function ConnectTelegramPage() {
                 <p className="text-xs text-neutral-400">
                   Check your Telegram app for the official login code.
                 </p>
+                {status.connected && (
+                  <p className="text-xs text-neutral-300 mt-2 p-2.5 rounded-lg bg-neutral-900 border border-neutral-800">
+                    You are already connected
+                    {status.username ? ` as @${status.username}` : ""} — entering
+                    this code will switch to the new number.
+                  </p>
+                )}
               </div>
 
               <form onSubmit={handleVerifyCode} className="space-y-4">

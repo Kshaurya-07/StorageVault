@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +23,7 @@ export async function GET(req: NextRequest) {
         telegramConnection: {
           select: {
             connectionStatus: true,
+            encryptedSessionReference: true,
             telegramUserId: true,
             telegramUsername: true,
             telegramFirstName: true,
@@ -44,7 +46,10 @@ export async function GET(req: NextRequest) {
         createdAt: user.createdAt,
       },
       telegram: {
-        connected: user.telegramConnection?.connectionStatus === "CONNECTED",
+        // Shared helper — same definition of "connected" as the status
+        // endpoint and the upload gate, so the header pill and the
+        // dashboard can never disagree with the upload path.
+        connected: isTelegramConnected(user.telegramConnection),
         status: user.telegramConnection?.connectionStatus || "DISCONNECTED",
         username: user.telegramConnection?.telegramUsername,
         firstName: user.telegramConnection?.telegramFirstName,

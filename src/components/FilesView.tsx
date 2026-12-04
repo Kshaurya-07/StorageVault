@@ -35,6 +35,7 @@ export default function FilesView({
 }: FilesViewProps) {
   const [files, setFiles] = useState<FileMetadata[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"uploadedAt" | "size" | "name">("uploadedAt");
@@ -43,6 +44,7 @@ export default function FilesView({
 
   const fetchFiles = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const params = new URLSearchParams();
       if (category) params.set("category", category);
@@ -60,9 +62,12 @@ export default function FilesView({
       if (res.ok) {
         const data = await res.json();
         setFiles(data.files || []);
+      } else {
+        setLoadError("Could not load your files. Please try again.");
       }
     } catch (err) {
       console.error(err);
+      setLoadError("Could not reach the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -71,6 +76,18 @@ export default function FilesView({
   useEffect(() => {
     fetchFiles();
   }, [category, isFavorite, sortBy, sortOrder]);
+
+  // Keep the list live: refetch when the tab regains focus and when an
+  // upload settles, so new files appear without a manual refresh.
+  useEffect(() => {
+    const onFocus = () => fetchFiles();
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("vault:uploads-complete", onFocus);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("vault:uploads-complete", onFocus);
+    };
+  }, [category, isFavorite, sortBy, sortOrder, searchQuery, isRecent]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,6 +266,18 @@ export default function FilesView({
         </div>
 
         {/* File Content Area */}
+        {loadError && !loading && (
+          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200 mb-4">
+            <span className="flex-1">{loadError}</span>
+            <button
+              type="button"
+              onClick={() => fetchFiles()}
+              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+            >
+              Try again
+            </button>
+          </div>
+        )}
         {loading ? (
           viewMode === "grid" ? (
             <FileGridSkeleton />

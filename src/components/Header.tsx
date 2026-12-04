@@ -33,15 +33,33 @@ export default function Header({
   }>({ connected: false });
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.authenticated) {
-          setUser(data.user);
-          setTgStatus(data.telegram || { connected: false });
-        }
-      })
-      .catch(() => {});
+    const fetchMe = () => {
+      fetch("/api/auth/me")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.authenticated) {
+            setUser(data.user);
+            setTgStatus(data.telegram || { connected: false });
+          }
+        })
+        .catch(() => {});
+    };
+    fetchMe();
+    // Re-check when the tab becomes visible or regains focus, and when
+    // Telegram is linked/unlinked anywhere in the app — the pill must
+    // never stay stuck on "Connect Telegram" after linking.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fetchMe();
+    };
+    const onFocus = () => fetchMe();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("vault:telegram-status-changed", fetchMe);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("vault:telegram-status-changed", fetchMe);
+    };
   }, []);
 
   // Mobile bottom tab bar dispatches this to open the shared upload modal.

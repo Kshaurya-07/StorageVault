@@ -53,6 +53,19 @@ export async function POST(req: NextRequest) {
     // Call MTProto sendCode (scoped to this user for pending-client isolation)
     const result = await telegramService.sendCode(cleanPhone, session.userId);
 
+    // Do NOT downgrade a live session: if the user is already connected
+    // and only asks for a fresh code (re-link / new number), keep the
+    // existing CONNECTED status so the dashboard keeps showing the
+    // account as linked and uploads keep working until the new code is
+    // verified. The pending code is tracked by phoneCodeHash; the status
+    // endpoint reports it via `pendingVerification`.
+    const existing = await prisma.telegramConnection.findUnique({
+      where: { userId: session.userId },
+    });
+    const alreadyConnected =
+      existing?.connectionStatus === "CONNECTED" &&
+      !!existing.encryptedSessionReference;
+
     // Save phone & phoneCodeHash to user's TelegramConnection
     await prisma.telegramConnection.upsert({
       where: { userId: session.userId },
@@ -67,7 +80,7 @@ export async function POST(req: NextRequest) {
         phoneNumber: cleanPhone,
         phoneCodeHash: result.phoneCodeHash,
         codeExpiresAt: new Date(Date.now() + CODE_TTL_MS),
-        connectionStatus: "PENDING_CODE",
+        connectionStatus: alreadyConnected ? "CONNECTED" : "PENDING_CODE",
       },
     });
 
@@ -76,6 +89,7 @@ export async function POST(req: NextRequest) {
       message: "Confirmation code sent to your Telegram app.",
       phoneCodeHash: result.phoneCodeHash,
       isCodeViaApp: result.isCodeViaApp,
+      alreadyConnected,
     });
   } catch (error: any) {
     console.error("Telegram send-code error:", error instanceof Error ? error.message : "Unknown error");

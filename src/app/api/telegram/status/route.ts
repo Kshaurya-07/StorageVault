@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { isTelegramConnected, hasPendingVerification } from "@/lib/telegram/connectionStatus";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,15 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json({
-      connected: conn?.connectionStatus === "CONNECTED",
+      // Uses the shared helper: a stored session counts as connected even
+      // while a re-link code is pending, so the dashboard and the upload
+      // path can never disagree about the account state.
+      connected: isTelegramConnected(conn),
       status: conn?.connectionStatus || "DISCONNECTED",
+      // True when the user asked for a fresh login code (re-link in
+      // progress). The connect page uses this to show the code step even
+      // though the previous session is still linked.
+      pendingVerification: hasPendingVerification(conn),
       // Field names match /api/auth/me's `telegram` object so all pages
       // can read `.username` consistently (previously `telegramUsername`,
       // which every frontend read as undefined).

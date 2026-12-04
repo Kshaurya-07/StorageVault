@@ -66,6 +66,10 @@ export interface StorageAnalyticsData {
 
 export interface AiSearchResult {
   query: string;
+  /** English translation of the query when the user typed another language. */
+  translatedQuery?: string | null;
+  /** Best-effort label of the language the user typed, e.g. "Hindi". */
+  detectedLanguage?: string | null;
   parsedFilters: {
     categories?: FileCategory[];
     minSizeBytes?: number;

@@ -34,8 +34,13 @@ export default function DashboardPage() {
   const [previewFile, setPreviewFile] = useState<FileMetadata | null>(null);
   const [tgStatus, setTgStatus] = useState<{
     connected: boolean;
-    username?: string;
+    username?: string | null;
+    firstName?: string | null;
+    phoneNumber?: string | null;
+    connectedAt?: string | null;
+    pendingVerification?: boolean;
   }>({ connected: false });
+  const [disconnecting, setDisconnecting] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -61,6 +66,56 @@ export default function DashboardPage() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Live updates: refetch when the tab becomes visible again, when the
+  // window regains focus, when an upload settles, and when Telegram is
+  // linked/unlinked — so the numbers and the connection card are never
+  // stale. Polls every 15s only while the tab is visible, so the free
+  // Render instance is not hammered by hidden tabs.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fetchData();
+    };
+    const onFocus = () => fetchData();
+    const onUploadsComplete = () => fetchData();
+    const onTgChanged = () => fetchData();
+    const poll = setInterval(() => {
+      if (document.visibilityState === "visible") fetchData();
+    }, 15_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("vault:uploads-complete", onUploadsComplete);
+    window.addEventListener("vault:telegram-status-changed", onTgChanged);
+    return () => {
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("vault:uploads-complete", onUploadsComplete);
+      window.removeEventListener("vault:telegram-status-changed", onTgChanged);
+    };
+  }, []);
+
+  const handleDisconnectTelegram = async () => {
+    if (
+      !confirm(
+        "Disconnect your Telegram account? Files in your Saved Messages stay safe, but uploads and downloads will stop until you reconnect."
+      )
+    ) {
+      return;
+    }
+    setDisconnecting(true);
+    try {
+      const res = await fetch("/api/telegram/disconnect", { method: "POST" });
+      if (res.ok) {
+        window.dispatchEvent(new CustomEvent("vault:telegram-status-changed"));
+        fetchData();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setDisconnecting(false);
+    }
+  };
 
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this file permanently from Telegram Saved Messages?")) {
@@ -215,30 +270,52 @@ export default function DashboardPage() {
             </Link>
 
             {/* Card 4: Telegram Connection Status */}
-            <Link
-              href="/connect-telegram"
-              className="glass-card rounded-2xl p-5 group flex flex-col justify-between"
-            >
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
-                <span>Telegram Account</span>
-                <Send className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white flex items-center gap-2">
-                  <span
-                    className={`w-2 h-2 rounded-full ${
-                      tgStatus.connected ? "bg-white animate-pulse" : "bg-neutral-600"
-                    }`}
-                  />
-                  <span>{tgStatus.connected ? "Active & Linked" : "Not Linked"}</span>
+            {tgStatus.connected ? (
+              <div className="glass-card rounded-2xl p-5 group flex flex-col justify-between">
+                <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+                  <span>Telegram Account</span>
+                  <Send className="w-4 h-4 text-white" />
                 </div>
-                <div className="text-xs text-neutral-400 mt-2 font-mono">
-                  {tgStatus.connected
-                    ? `@${tgStatus.username || "Saved Messages"}`
-                    : "Click to link personal account"}
+                <div>
+                  <div className="text-sm font-bold text-white flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                    <span>Connected</span>
+                  </div>
+                  <div className="text-xs text-neutral-400 mt-2 font-mono">
+                    {tgStatus.firstName ? `${tgStatus.firstName} ` : ""}
+                    {tgStatus.username ? `@${tgStatus.username}` : "Saved Messages"}
+                    {tgStatus.phoneNumber ? ` · ${tgStatus.phoneNumber}` : ""}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleDisconnectTelegram}
+                    disabled={disconnecting}
+                    className="mt-3 text-xs font-semibold text-neutral-300 hover:text-white underline underline-offset-2 disabled:opacity-50 transition"
+                  >
+                    {disconnecting ? "Disconnecting…" : "Disconnect"}
+                  </button>
                 </div>
               </div>
-            </Link>
+            ) : (
+              <Link
+                href="/connect-telegram"
+                className="glass-card rounded-2xl p-5 group flex flex-col justify-between"
+              >
+                <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+                  <span>Telegram Account</span>
+                  <Send className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-white flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-neutral-600" />
+                    <span>Not Linked</span>
+                  </div>
+                  <div className="text-xs text-neutral-400 mt-2 font-mono">
+                    Click to link personal account
+                  </div>
+                </div>
+              </Link>
+            )}
           </div>
         </div>
 

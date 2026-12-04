@@ -16,6 +16,7 @@ import {
   Tag,
   Loader2,
   CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 
 function AiSearchContent() {
@@ -24,6 +25,7 @@ function AiSearchContent() {
 
   const [query, setQuery] = useState(initialQuery);
   const [loading, setLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [result, setResult] = useState<AiSearchResult | null>(null);
   const [previewFile, setPreviewFile] = useState<FileMetadata | null>(null);
 
@@ -39,6 +41,7 @@ function AiSearchContent() {
   const handleSearch = async (queryString: string) => {
     if (!queryString.trim()) return;
     setLoading(true);
+    setSearchError(null);
 
     try {
       const res = await fetch("/api/ai/search", {
@@ -50,9 +53,13 @@ function AiSearchContent() {
       if (res.ok) {
         const data = await res.json();
         setResult(data);
+      } else {
+        const data = await res.json().catch(() => null);
+        setSearchError(data?.error || "Search failed. Please try again.");
       }
     } catch (err) {
       console.error(err);
+      setSearchError("Could not reach the search service. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -122,10 +129,12 @@ function AiSearchContent() {
                 <span>Zero-Retention Privacy-Safe AI</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Search Your StorageVault in Plain English
+                Search Your StorageVault in Any Language
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed max-w-xl">
-                Query files by topic, temporal references, size range, or file categories.
+                Query files by topic, temporal references, size range, or file categories —
+                in English, Hindi, Hinglish, Tamil, or any language. The query is
+                translated automatically and your files are found all the same.
                 Queries are processed ephemerally into deterministic database filters and never retained.
               </p>
             </div>
@@ -138,7 +147,7 @@ function AiSearchContent() {
           <form onSubmit={onSubmit} className="max-w-2xl mx-auto relative mb-5">
             <input
               type="text"
-              placeholder="e.g. 'Find my Java notes' or 'Show PDFs uploaded last week'..."
+              placeholder="e.g. 'Find my Java notes' or 'मेरी Java notes दिखाओ'…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="w-full bg-neutral-900 border border-neutral-800 focus:border-neutral-500 rounded-2xl pl-5 pr-32 py-4 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 shadow-xl transition"
@@ -178,9 +187,42 @@ function AiSearchContent() {
           </div>
         </div>
 
+        {/* Search error */}
+        {searchError && (
+          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200">
+            <AlertCircle className="w-4 h-4 shrink-0 text-white" />
+            <span className="flex-1">{searchError}</span>
+            <button
+              type="button"
+              onClick={() => query.trim() && handleSearch(query)}
+              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
         {/* Results Area */}
         {result && (
           <div className="space-y-6 animate-fade-in">
+            {/* What the query was understood as (multilingual search) */}
+            {result.translatedQuery && result.translatedQuery !== result.query && (
+              <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center gap-2.5 text-xs text-neutral-300">
+                <Sparkles className="w-4 h-4 shrink-0 text-white" />
+                <span>
+                  Searching for:{" "}
+                  <span className="font-semibold text-white">
+                    “{result.translatedQuery}”
+                  </span>
+                  {result.detectedLanguage && (
+                    <span className="text-neutral-400">
+                      {" "}
+                      (translated from {result.detectedLanguage})
+                    </span>
+                  )}
+                </span>
+              </div>
+            )}
             {/* Explanation & Filter Breakdown Bar */}
             <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2.5 text-neutral-200 font-medium">
