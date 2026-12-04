@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Brute-force guard: 10 code attempts per 10 minutes per user.
-    const attemptLimit = checkRateLimit(
+    const attemptLimit = await checkRateLimit(
       `tg:verifycode:user:${session.userId}`,
       10,
       10 * 60 * 1000

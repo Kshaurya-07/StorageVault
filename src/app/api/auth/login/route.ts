@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     const ip = getClientIp(req);
 
     // Rate limit: 10 login attempts per 10 minutes per IP.
-    const ipLimit = checkRateLimit(`login:ip:${ip}`, 10, 10 * 60 * 1000);
+    const ipLimit = await checkRateLimit(`login:ip:${ip}`, 10, 10 * 60 * 1000);
     if (!ipLimit.allowed) return rateLimitedResponse(ipLimit.retryAfterMs);
 
     const body = await req.json();
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     const normalizedEmail = email.toLowerCase().trim();
 
     // Per-account throttle: 20 attempts per 10 minutes per email.
-    const emailLimit = checkRateLimit(
+    const emailLimit = await checkRateLimit(
       `login:email:${normalizedEmail}`,
       20,
       10 * 60 * 1000

@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Brute-force guard on the 2FA cloud password: 10 attempts / 10 min.
-    const attemptLimit = checkRateLimit(
+    const attemptLimit = await checkRateLimit(
       `tg:verify2fa:user:${session.userId}`,
       10,
       10 * 60 * 1000

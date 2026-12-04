@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     // STEP 1: Request password reset link by email
     // Rate limit: 5 requests/hour per email, 20/hour per IP (anti email-bombing).
     const ip = getClientIp(req);
-    const ipLimit = checkRateLimit(`pwreset:ip:${ip}`, 20, 60 * 60 * 1000);
+    const ipLimit = await checkRateLimit(`pwreset:ip:${ip}`, 20, 60 * 60 * 1000);
     if (!ipLimit.allowed) return rateLimitedResponse(ipLimit.retryAfterMs);
 
     if (!email) {
@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
-    const emailLimit = checkRateLimit(`pwreset:email:${normalizedEmail}`, 5, 60 * 60 * 1000);
+    const emailLimit = await checkRateLimit(`pwreset:email:${normalizedEmail}`, 5, 60 * 60 * 1000);
     if (!emailLimit.allowed) return rateLimitedResponse(emailLimit.retryAfterMs);
 
     const user = await prisma.user.findUnique({

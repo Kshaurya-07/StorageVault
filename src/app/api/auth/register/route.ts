@@ -6,7 +6,7 @@ import { checkRateLimit, getClientIp, rateLimitedResponse } from "@/lib/rateLimi
 export async function POST(req: NextRequest) {
   try {
     // Rate limit: 5 registrations per hour per IP (anti-spam / mass-account abuse).
-    const rl = checkRateLimit(`register:ip:${getClientIp(req)}`, 5, 60 * 60 * 1000);
+    const rl = await checkRateLimit(`register:ip:${getClientIp(req)}`, 5, 60 * 60 * 1000);
     if (!rl.allowed) return rateLimitedResponse(rl.retryAfterMs);
 
     const body = await req.json();

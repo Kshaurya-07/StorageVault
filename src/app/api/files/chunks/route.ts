@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   if (maybeSession instanceof NextResponse) return maybeSession;
   const session = maybeSession as UserSession;
 
-  const limited = checkChunkRateLimit(req, session, "chunk");
+  const limited = await checkChunkRateLimit(req, session, "chunk");
   if (limited) return limited;
 
   let parsed: ParsedChunk | null = null;

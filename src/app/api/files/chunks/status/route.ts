@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   if (maybeSession instanceof NextResponse) return maybeSession;
   const session = maybeSession as UserSession;
 
-  const limited = checkChunkRateLimit(req, session, "control");
+  const limited = await checkChunkRateLimit(req, session, "control");
   if (limited) return limited;
 
   const uploadId = new URL(req.url).searchParams.get("uploadId") || "";

@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
     // Rate limits: 5 codes/hour per user; 1 per phone number per 5 minutes.
     // Prevents code-spam harassment of arbitrary numbers and API quota burn.
-    const userLimit = checkRateLimit(
+    const userLimit = await checkRateLimit(
       `tg:sendcode:user:${session.userId}`,
       5,
       60 * 60 * 1000
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const numberLimit = checkRateLimit(
+    const numberLimit = await checkRateLimit(
       `tg:sendcode:number:${cleanPhone}`,
       1,
       5 * 60 * 1000

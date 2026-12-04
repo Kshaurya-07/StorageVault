@@ -1,11 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Ratelimit } from "@upstash/ratelimit";
+import { getRedis } from "./redis";
 
 /**
- * Minimal in-memory sliding-window rate limiter.
+ * Sliding-window rate limiter with a shared Upstash Redis store when
+ * configured, falling back to the in-memory implementation otherwise.
  *
- * Suitable for single-instance deployments (the default on Render's free tier).
- * For multi-instance / horizontally scaled deployments, replace the Map with a
- * shared store (Redis / Upstash) — the function signatures stay the same.
+ * Suitable for single-instance deployments (the default on Render's free tier)
+ * via the in-memory Map. When UPSTASH_REDIS_REST_URL and
+ * UPSTASH_REDIS_REST_TOKEN are set, limits are shared across instances
+ * through Upstash Redis (sliding window), so a user cannot dodge a limit by
+ * hitting a different instance.
+ *
+ * If a Redis call fails (network error, bad credentials, ...), the check
+ * falls back to the in-memory limiter for that call (fail-open to in-memory)
+ * and logs a warning — the request is never crashed by a Redis outage.
  */
 
 interface Bucket {
@@ -31,11 +40,8 @@ export interface RateLimitResult {
   remaining: number;
 }
 
-/**
- * Check whether `key` is within `maxHits` per `windowMs`.
- * Records a hit when allowed.
- */
-export function checkRateLimit(
+/** The original in-memory sliding-window check (unchanged behaviour). */
+function checkInMemory(
   key: string,
   maxHits: number,
   windowMs: number
@@ -62,6 +68,49 @@ export function checkRateLimit(
   }
   bucket.hits.push(now);
   return { allowed: true, retryAfterMs: 0, remaining: maxHits - bucket.hits.length };
+}
+
+// One @upstash/ratelimit instance per (maxHits, windowMs) pair.
+const redisLimiters = new Map<string, Ratelimit>();
+
+function getRedisLimiter(maxHits: number, windowMs: number): Ratelimit | null {
+  const redis = getRedis();
+  if (!redis) return null;
+  const cacheKey = `${maxHits}:${windowMs}`;
+  let limiter = redisLimiters.get(cacheKey);
+  if (!limiter) {
+    limiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(maxHits, `${windowMs} ms`),
+      prefix: "storagevault:ratelimit",
+    });
+    redisLimiters.set(cacheKey, limiter);
+  }
+  return limiter;
+}
+
+/**
+ * Check whether `key` is within `maxHits` per `windowMs`.
+ * Records a hit when allowed.
+ */
+export async function checkRateLimit(
+  key: string,
+  maxHits: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const limiter = getRedisLimiter(maxHits, windowMs);
+  if (!limiter) return checkInMemory(key, maxHits, windowMs);
+  try {
+    const { success, remaining, reset } = await limiter.limit(key);
+    return {
+      allowed: success,
+      retryAfterMs: success ? 0 : Math.max(0, reset - Date.now()),
+      remaining,
+    };
+  } catch (err) {
+    console.warn("[rateLimit] Redis check failed, falling back to in-memory:", err);
+    return checkInMemory(key, maxHits, windowMs);
+  }
 }
 
 /** Best-effort client IP for rate-limit keying (respects common proxy headers). */

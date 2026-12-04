@@ -81,18 +81,18 @@ export function chunkedErrorResponse(err: unknown): NextResponse {
  * requests (one per 512MB chunk), so the per-chunk bucket is generous
  * (600/10min per user); init/complete/status stay tight.
  */
-export function checkChunkRateLimit(
+export async function checkChunkRateLimit(
   req: NextRequest,
   session: UserSession,
   bucket: "init" | "chunk" | "control"
-): NextResponse | null {
+): Promise<NextResponse | null> {
   const limits = {
     init: { max: 60, windowMs: 10 * 60 * 1000 },
     chunk: { max: 600, windowMs: 10 * 60 * 1000 },
     control: { max: 120, windowMs: 10 * 60 * 1000 },
   } as const;
   const { max, windowMs } = limits[bucket];
-  const res = checkRateLimit(
+  const res = await checkRateLimit(
     `chunks:${bucket}:${session.userId}`,
     max,
     windowMs
