@@ -178,7 +178,8 @@ Set `TELEGRAM_MODE="real"` and provide your own Telegram API credentials:
 - Files larger than 2 GB, up to 50 GB, are split in the browser into 512 MB chunks and uploaded through the chunk endpoints.
 - Uploads use a concurrent queue with a concurrency limit of 3.
 - Uploads run in the background: closing the upload dialog does not cancel an upload, and a floating progress indicator shows overall progress.
-- Single-file uploads have a 90-second server timeout; a stalled upload returns a `504 UPLOAD_TIMEOUT` instead of hanging.
+- Single-file uploads have a 15-minute server timeout (matching the browser's own 15-minute upload timeout and Telegram's per-upload bound); a stalled upload returns a `504 UPLOAD_TIMEOUT` instead of hanging.
+- Telegram uploads use 4 parallel workers, so file parts upload concurrently instead of one by one.
 - A deterministic fingerprint based on file name, size, and last-modified time (`name|size|lastModified`) identifies an upload session, so a re-upload resumes only the missing chunks.
 - During download, chunks are streamed sequentially from Telegram and reassembled on demand, without buffering the entire file in server memory.
 
