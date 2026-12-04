@@ -114,7 +114,7 @@ export async function GET(
       headers,
     });
   } catch (error: any) {
-    console.error("File download error:", error);
+    console.error("File download error:", error instanceof Error ? error.message : "Unknown error");
     // Generic message: raw Telegram/crypto errors can leak internals.
     return NextResponse.json(
       { error: "Failed to download file from Telegram." },
@@ -214,7 +214,7 @@ async function downloadChunkedFile(
 
     return new NextResponse(stream, { status: 200, headers });
   } catch (error: any) {
-    console.error("Chunked file download error:", error);
+    console.error("Chunked file download error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { error: "Failed to download file from Telegram." },
       { status: 500 }

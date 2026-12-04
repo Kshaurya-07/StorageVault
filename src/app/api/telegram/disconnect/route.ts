@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
           await telegramService.revokeSession(sessionString);
         }
       } catch (revokeError) {
-        console.warn("Telegram session revocation failed (continuing disconnect):", revokeError);
+        console.warn("Telegram session revocation failed (continuing disconnect):", revokeError instanceof Error ? revokeError.message : "Unknown error");
       }
     }
 
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
       message: "Telegram account disconnected successfully.",
     });
   } catch (error: any) {
-    console.error("Telegram disconnect error:", error);
+    console.error("Telegram disconnect error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { error: "Failed to disconnect Telegram account" },
       { status: 500 }

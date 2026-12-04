@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
       message: "Telegram account connected successfully to your personal Saved Messages!",
     });
   } catch (error: any) {
-    console.error("Telegram verify-code error:", error);
+    console.error("Telegram verify-code error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { error: error.message || "Invalid Telegram verification code" },
       { status: 400 }

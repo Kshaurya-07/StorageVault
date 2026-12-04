@@ -13,7 +13,7 @@ export interface ParsedQuery {
 
 /**
  * Deterministically parses natural-language user queries into structured filters
- * without invoking external AI, ensuring fast, deterministic, and 100% private filtering.
+ * without invoking external AI, ensuring fast, deterministic filtering of your own files.
  */
 export function parseNaturalLanguageQuery(query: string): ParsedQuery {
   const lower = query.toLowerCase().trim();

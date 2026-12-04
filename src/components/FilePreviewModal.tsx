@@ -177,7 +177,7 @@ export default function FilePreviewModal({
           <div className="mt-4 pt-3 border-t border-neutral-850 flex items-center justify-between text-xs text-neutral-400">
             <div className="flex items-center gap-1.5 text-neutral-300">
               <ShieldCheck className="w-4 h-4 text-white" />
-              <span>Zero-knowledge cloud storage (Saved Messages)</span>
+              <span>Files stored in your Telegram Saved Messages</span>
             </div>
             <span className="font-mono">Owner: Authenticated User Only</span>
           </div>

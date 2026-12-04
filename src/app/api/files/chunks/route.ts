@@ -109,7 +109,7 @@ export async function POST(req: NextRequest) {
       telegramFileReference = result.telegramFileReference ?? null;
     } catch (err) {
       // Retryable: the client re-sends this chunk (up to its retry budget).
-      console.error("Chunk Telegram upload failed:", err);
+      console.error("Chunk Telegram upload failed:", err instanceof Error ? err.message : "Unknown error");
       return NextResponse.json(
         { error: "Failed to store chunk. Please retry.", code: "RETRYABLE" },
         { status: 500 }

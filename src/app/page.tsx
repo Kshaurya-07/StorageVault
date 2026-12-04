@@ -79,7 +79,7 @@ export default function LandingPage() {
   const features = [
     {
       title: "Personal File Storage",
-      desc: "Store documents, photos, media, and code archives with no artificial storage caps, leveraging Telegram's resilient personal storage layer.",
+      desc: "Store documents, photos, media, and code archives in your personal Telegram storage, within Telegram's own limits (2 GB per file).",
       icon: HardDrive,
     },
     {
@@ -153,7 +153,7 @@ export default function LandingPage() {
 
               <p className="text-base sm:text-lg text-neutral-400 max-w-xl leading-relaxed font-normal">
                 StorageVault transforms your personal Telegram account&apos;s <strong>Saved Messages</strong> into
-                an unlimited, sovereign private cloud drive. Upload without host disk storage, search with
+                a private cloud drive. Upload without host disk storage, search with
                 ephemeral privacy-first AI, and take absolute sovereignty over your files.
               </p>
 
@@ -412,7 +412,7 @@ export default function LandingPage() {
                 </div>
               </div>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                User B cannot access, view, or discover User A data. Total zero-leakage guarantee across partitions.
+                User B cannot access, view, or discover User A data. Each user&apos;s files stay in their own Telegram account.
               </p>
             </div>
           </div>

@@ -72,7 +72,7 @@ export function chunkedErrorResponse(err: unknown): NextResponse {
       { status }
     );
   }
-  console.error("Chunked upload error:", err);
+  console.error("Chunked upload error:", err instanceof Error ? err.message : "Unknown error");
   return NextResponse.json(
     { error: "Chunked upload request failed." },
     { status: 500 }

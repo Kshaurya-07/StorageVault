@@ -51,7 +51,7 @@ export async function GET(
       },
     });
   } catch (error: any) {
-    console.error("Get file error:", error);
+    console.error("Get file error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
@@ -107,7 +107,7 @@ export async function PATCH(
       },
     });
   } catch (error: any) {
-    console.error("Update file error:", error);
+    console.error("Update file error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Failed to update file" }, { status: 500 });
   }
 }
@@ -155,7 +155,7 @@ export async function DELETE(
           messageId: file.telegramMessageId,
         });
       } catch (tgError) {
-        console.warn("Warning: Could not delete from Telegram directly (may already be deleted):", tgError);
+        console.warn("Warning: Could not delete from Telegram directly (may already be deleted):", tgError instanceof Error ? tgError.message : "Unknown error");
       }
     }
 
@@ -169,7 +169,7 @@ export async function DELETE(
       message: "File permanently deleted from Telegram Saved Messages and your vault.",
     });
   } catch (error: any) {
-    console.error("Delete file error:", error);
+    console.error("Delete file error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Failed to delete file" }, { status: 500 });
   }
 }

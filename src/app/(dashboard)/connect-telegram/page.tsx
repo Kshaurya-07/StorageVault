@@ -15,8 +15,19 @@ import {
   LogOut,
 } from "lucide-react";
 
+// Bounded request timeouts so no Telegram request can hang forever
+// (Fix 7: the status fetch previously had no timeout, leaving the user
+// stuck on "Verifying Telegram MTProto session..." indefinitely).
+const STATUS_TIMEOUT_MS = 30_000;
+const ACTION_TIMEOUT_MS = 60_000;
+const SLOW_HINT_MS = 10_000;
+
+const TIMEOUT_ERROR =
+  "Taking too long to reach the server — please check your connection and try again.";
+
 export default function ConnectTelegramPage() {
   const [loading, setLoading] = useState(true);
+  const [slowHint, setSlowHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -25,9 +36,9 @@ export default function ConnectTelegramPage() {
   const [status, setStatus] = useState<{
     connected: boolean;
     status: string;
-    telegramUserId?: string;
-    telegramUsername?: string;
-    telegramFirstName?: string;
+    userId?: string;
+    username?: string;
+    firstName?: string;
     phoneNumber?: string;
     connectedAt?: string;
   }>({
@@ -45,8 +56,13 @@ export default function ConnectTelegramPage() {
 
   const fetchStatus = async () => {
     setLoading(true);
+    setError(null);
+    setSlowHint(false);
+    const slowTimer = setTimeout(() => setSlowHint(true), SLOW_HINT_MS);
     try {
-      const res = await fetch("/api/telegram/status");
+      const res = await fetch("/api/telegram/status", {
+        signal: AbortSignal.timeout(STATUS_TIMEOUT_MS),
+      });
       if (res.ok) {
         const data = await res.json();
         setStatus(data);
@@ -59,10 +75,18 @@ export default function ConnectTelegramPage() {
         } else {
           setStep("phone");
         }
+      } else {
+        setError("Could not check your Telegram connection status. Please try again.");
       }
-    } catch {
-      setError("Failed to fetch Telegram connection status.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(TIMEOUT_ERROR);
+      } else {
+        setError("Failed to fetch Telegram connection status.");
+      }
     } finally {
+      clearTimeout(slowTimer);
+      setSlowHint(false);
       setLoading(false);
     }
   };
@@ -83,6 +107,7 @@ export default function ConnectTelegramPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phoneNumber }),
+        signal: AbortSignal.timeout(ACTION_TIMEOUT_MS),
       });
       const data = await res.json();
 
@@ -92,8 +117,12 @@ export default function ConnectTelegramPage() {
         setSuccessMsg("Confirmation code sent! Please check your Telegram app.");
         setStep("code");
       }
-    } catch {
-      setError("Network error sending confirmation code.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(TIMEOUT_ERROR);
+      } else {
+        setError("Network error sending confirmation code.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -111,6 +140,7 @@ export default function ConnectTelegramPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phoneCode }),
+        signal: AbortSignal.timeout(ACTION_TIMEOUT_MS),
       });
       const data = await res.json();
 
@@ -123,8 +153,12 @@ export default function ConnectTelegramPage() {
         setSuccessMsg("Telegram account connected successfully!");
         fetchStatus();
       }
-    } catch {
-      setError("Network error verifying confirmation code.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(TIMEOUT_ERROR);
+      } else {
+        setError("Network error verifying confirmation code.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -142,6 +176,7 @@ export default function ConnectTelegramPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password: cloudPassword }),
+        signal: AbortSignal.timeout(ACTION_TIMEOUT_MS),
       });
       const data = await res.json();
 
@@ -151,8 +186,12 @@ export default function ConnectTelegramPage() {
         setSuccessMsg("2FA verified and account connected!");
         fetchStatus();
       }
-    } catch {
-      setError("Network error during 2FA verification.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(TIMEOUT_ERROR);
+      } else {
+        setError("Network error during 2FA verification.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -170,14 +209,21 @@ export default function ConnectTelegramPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/telegram/disconnect", { method: "POST" });
+      const res = await fetch("/api/telegram/disconnect", {
+        method: "POST",
+        signal: AbortSignal.timeout(ACTION_TIMEOUT_MS),
+      });
       if (res.ok) {
         setSuccessMsg("Telegram account disconnected.");
         setStep("phone");
         fetchStatus();
       }
-    } catch {
-      setError("Failed to disconnect account.");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(TIMEOUT_ERROR);
+      } else {
+        setError("Failed to disconnect account.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -218,7 +264,14 @@ export default function ConnectTelegramPage() {
         {error && (
           <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200">
             <AlertCircle className="w-4 h-4 shrink-0 text-white" />
-            <span>{error}</span>
+            <span className="flex-1">{error}</span>
+            <button
+              type="button"
+              onClick={() => fetchStatus()}
+              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+            >
+              Try again
+            </button>
           </div>
         )}
         {successMsg && (
@@ -234,6 +287,11 @@ export default function ConnectTelegramPage() {
             <div className="flex flex-col items-center justify-center py-12">
               <Loader2 className="w-8 h-8 text-white animate-spin mb-3" />
               <p className="text-xs text-neutral-400">Verifying Telegram MTProto session...</p>
+              {slowHint && (
+                <p className="text-xs text-neutral-500 mt-2">
+                  Still checking — this is taking longer than usual...
+                </p>
+              )}
             </div>
           ) : step === "connected" ? (
             /* Connected State */
@@ -271,8 +329,8 @@ export default function ConnectTelegramPage() {
                     Telegram User
                   </span>
                   <span className="text-white font-medium">
-                    {status.telegramFirstName || "StorageVault User"} (
-                    {status.telegramUsername ? `@${status.telegramUsername}` : "No username"}
+                    {status.firstName || "StorageVault User"} (
+                    {status.username ? `@${status.username}` : "No username"}
                     )
                   </span>
                 </div>

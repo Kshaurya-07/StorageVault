@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
       isCodeViaApp: result.isCodeViaApp,
     });
   } catch (error: any) {
-    console.error("Telegram send-code error:", error);
+    console.error("Telegram send-code error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { error: "Failed to send Telegram confirmation code" },
       { status: 400 }

@@ -1,4 +1,5 @@
 import { TelegramClient, Api, sessions, client as tgClient } from "telegram";
+import { Logger, LogLevel } from "telegram/extensions/Logger";
 type StringSessionInstance = InstanceType<typeof sessions.StringSession>;
 const { StringSession } = sessions;
 const { CustomFile } = tgClient.uploads;
@@ -35,6 +36,28 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
 function uploadTimeoutMs(sizeBytes: number): number {
   const scaled = Math.ceil(sizeBytes / (1024 * 1024)) * 10_000;
   return Math.min(Math.max(scaled, 90_000), 15 * 60_000);
+}
+
+/**
+ * Heuristic for "the MTProto connection itself is broken" (as opposed to a
+ * bad request / bad file / Telegram-side rejection). Used to decide whether
+ * one reconnect + retry is worth attempting. Deliberately broad on
+ * connection vocabulary — a false positive only costs one extra attempt.
+ */
+function isConnectionError(err: any): boolean {
+  const msg = String(err?.message || err?.errorMessage || err || "").toLowerCase();
+  return (
+    msg.includes("timeout") ||
+    msg.includes("timed out") ||
+    msg.includes("connect") ||
+    msg.includes("disconnect") ||
+    msg.includes("not connected") ||
+    msg.includes("connection") ||
+    msg.includes("econn") ||
+    msg.includes("network") ||
+    msg.includes("socket") ||
+    msg.includes("closed")
+  );
 }
 
 /**
@@ -110,11 +133,30 @@ export class GramJsTelegramService implements ITelegramService {
     const session = new StringSession(sessionString);
     const client = new TelegramClient(session, this.apiId, this.apiHash, {
       connectionRetries: 3,
-      useWSS: false,
+      // Fix 9(a): WebSocket Secure (wss://, port 443) instead of raw TCP
+      // (TCPFull, port 80). Raw MTProto-over-TCP on port 80 is unstable
+      // from Render — clients connect then immediately drop, and the
+      // updates long-poll loop throws TIMEOUT forever. WSS on 443 is far
+      // more reliable in cloud environments.
+      useWSS: true,
+      // Silence GramJS' built-in logger: it defaults to INFO and writes to
+      // stdout (server logs), and its internal error paths print raw error
+      // objects via console.error. Neither may ever carry session material
+      // into logs — the app's own routes log only sanitized error messages.
+      baseLogger: new Logger(LogLevel.NONE),
     });
     // connect() can hang indefinitely on flaky networks — bound it so a
     // stalled handshake surfaces as an error instead of hanging the request.
-    await withTimeout(client.connect(), 30_000, "Telegram connect");
+    // Fix 9(b): if connect fails/times out, the client object is orphaned
+    // (the caller never receives it) but it may have connected or be
+    // mid-handshake with its updates loop running. Disconnect it so it
+    // can't leak and spam TIMEOUT errors forever.
+    try {
+      await withTimeout(client.connect(), 30_000, "Telegram connect");
+    } catch (err) {
+      await client.disconnect().catch(() => {});
+      throw err;
+    }
     return { client, session };
   }
 
@@ -162,13 +204,13 @@ export class GramJsTelegramService implements ITelegramService {
   }): Promise<SignInResult> {
     const { phoneNumber, phoneCodeHash, phoneCode, userId } = params;
     const cleanPhone = phoneNumber.replace(/\s+/g, "");
+    const key = GramJsTelegramService.pendingKey(userId, cleanPhone);
 
     let pending = await GramJsTelegramService.takePending(userId, cleanPhone);
     if (!pending) {
       // No live pending client (e.g. server restarted): start a fresh one so
       // signIn can still proceed with the code hash the user received.
       const fresh = await this.createClient("");
-      const key = GramJsTelegramService.pendingKey(userId, cleanPhone);
       GramJsTelegramService.pendingClients.set(key, {
         ...fresh,
         createdAt: Date.now(),
@@ -188,9 +230,10 @@ export class GramJsTelegramService implements ITelegramService {
 
       const me: any = await client.getMe();
       const sessionString = session.save();
-      await GramJsTelegramService.evictPending(
-        GramJsTelegramService.pendingKey(userId, cleanPhone)
-      );
+      // Success: disconnect AND evict the pending client. It must not stay
+      // connected — its updates loop would keep throwing TIMEOUT every
+      // ~39s forever (log spam + resource leak).
+      await GramJsTelegramService.evictPending(key);
 
       return {
         needs2FA: false,
@@ -204,10 +247,17 @@ export class GramJsTelegramService implements ITelegramService {
         err.message?.includes("SESSION_PASSWORD_NEEDED") ||
         err.errorMessage === "SESSION_PASSWORD_NEEDED"
       ) {
+        // 2FA needed: keep the pending client — signIn2FA needs it to
+        // complete the login. It is evicted there on success.
         return {
           needs2FA: true,
         };
       }
+      // Fix 9(b): code was wrong/expired/consumed — the user must request
+      // a new code, so this pending client will never complete sign-in.
+      // Evict it now instead of letting its updates loop throw TIMEOUT
+      // every ~39s until the 10-minute TTL sweep.
+      await GramJsTelegramService.evictPending(key);
       throw new Error(err.message || "Telegram verification code failed");
     }
   }
@@ -251,6 +301,15 @@ export class GramJsTelegramService implements ITelegramService {
         sessionString,
       };
     } catch (err: any) {
+      // Fix 9(b): if the failure is a broken connection (not a wrong
+      // password), the pending client is unusable — evict it so its
+      // updates loop doesn't leak. A wrong password keeps the client so
+      // the user can retry without restarting the whole login flow.
+      if (isConnectionError(err)) {
+        await GramJsTelegramService.evictPending(
+          GramJsTelegramService.pendingKey(params.userId, cleanPhone)
+        );
+      }
       throw new Error(err.message || "Invalid Telegram 2FA cloud password");
     }
   }
@@ -264,7 +323,6 @@ export class GramJsTelegramService implements ITelegramService {
     fileSizeBytes?: number;
   }): Promise<UploadFileResult> {
     const { sessionString, fileBuffer, filePath, fileName } = params;
-    const { client } = await this.createClient(sessionString);
 
     const size =
       typeof params.fileSizeBytes === "number"
@@ -274,22 +332,18 @@ export class GramJsTelegramService implements ITelegramService {
       throw new Error("Upload requires fileBuffer or filePath with fileSizeBytes.");
     }
 
-    try {
-      // When a filePath is supplied, gramjs reads the file from disk in
-      // chunks (CustomBuffer slices via fs) for files above its internal
-      // buffer threshold — the multi-GB payload is never fully held in RAM.
-      const customFile = new CustomFile(fileName, size, filePath ?? "", fileBuffer);
+    // Fix 9(c): diagnostic stage logging. Filename + size only — never
+    // session strings, file contents, or other sensitive values.
+    const logPrefix = `[upload ${fileName} (${size} bytes)]`;
 
-      // In Telegram MTProto, "me" routes directly to the user's personal Saved Messages
-      //
-      // TIMEOUT: gramjs' internal upload loop retries a failed sender FOREVER
-      // (its UPLOAD_TIMEOUT constant is defined but never used). Without our
-      // own bound, a stalled network hangs this await indefinitely and the
-      // HTTP request never completes ("1 uploading…" forever). Scale the
-      // bound with file size so large uploads get room but small ones fail
-      // fast with a retryable error.
-      const result: any = await withTimeout(
-        client.sendFile("me", {
+    const sendOnce = async (c: TelegramClient) => {
+      // Fresh descriptor per attempt: a failed send may have partially
+      // consumed the previous one.
+      const customFile = new CustomFile(fileName, size, filePath ?? "", fileBuffer);
+      const started = Date.now();
+      console.log(`${logPrefix} sendFile starting`);
+      const res: any = await withTimeout(
+        c.sendFile("me", {
           file: customFile,
           caption: `StorageVault: ${fileName}`,
           forceDocument: true,
@@ -302,18 +356,72 @@ export class GramJsTelegramService implements ITelegramService {
         uploadTimeoutMs(size),
         "Telegram upload"
       );
+      console.log(`${logPrefix} sendFile done in ${Date.now() - started}ms`);
+      return res;
+    };
 
-      await client.disconnect();
+    // Fix 9(d): connect, then VERIFY the client reports connected.
+    // createClient's connect() can resolve while the client is in fact
+    // disconnected (flaky transport — the exact failure in the live
+    // logs). One fresh client before giving up, never a loop.
+    const connectVerified = async (): Promise<TelegramClient> => {
+      console.log(`${logPrefix} Telegram connect starting`);
+      const c = (await this.createClient(sessionString)).client;
+      console.log(`${logPrefix} Telegram connect done (connected=${c.connected})`);
+      if (!c.connected) {
+        console.log(`${logPrefix} client not connected after connect — reconnecting once`);
+        await c.disconnect().catch(() => {});
+        const c2 = (await this.createClient(sessionString)).client;
+        console.log(`${logPrefix} reconnect done (connected=${c2.connected})`);
+        return c2;
+      }
+      return c;
+    };
 
-      return {
-        telegramMessageId: result.id,
-        telegramFileReference: result.media?.document?.id?.toString(),
-        fileSizeBytes: size,
-      };
+    // One attempt = connect + send + disconnect. Each attempt owns and
+    // cleans up its own client, so no client can leak.
+    const attempt = async (): Promise<any> => {
+      const c = await connectVerified();
+      try {
+        return await sendOnce(c);
+      } finally {
+        await c.disconnect().catch(() => {});
+      }
+    };
+
+    let result: any;
+    try {
+      result = await attempt();
     } catch (err: any) {
-      await client.disconnect();
-      throw new Error(`Telegram upload failed: ${err.message}`);
+      // Fix 9(d): ONE reconnect on connection errors only. The first
+      // client may have died mid-upload (the exact failure in the live
+      // logs); a fresh client gets one more chance. Non-connection
+      // errors (bad file, Telegram rejection) are not retried.
+      if (!isConnectionError(err)) {
+        console.log(
+          `${logPrefix} upload failed: ${err instanceof Error ? err.message : "unknown error"}`
+        );
+        throw new Error(`Telegram upload failed: ${err.message}`);
+      }
+      console.log(
+        `${logPrefix} sendFile connection error (${err instanceof Error ? err.message : "unknown error"}) — reconnecting once`
+      );
+      try {
+        result = await attempt();
+      } catch (err2: any) {
+        console.log(
+          `${logPrefix} upload failed after reconnect: ${err2 instanceof Error ? err2.message : "unknown error"}`
+        );
+        throw new Error(`Telegram upload failed: ${err2.message}`);
+      }
     }
+
+    console.log(`${logPrefix} upload complete`);
+    return {
+      telegramMessageId: result.id,
+      telegramFileReference: result.media?.document?.id?.toString(),
+      fileSizeBytes: size,
+    };
   }
 
   async downloadFromSavedMessages(params: {
@@ -428,10 +536,13 @@ export class GramJsTelegramService implements ITelegramService {
     username?: string;
     firstName?: string;
   }> {
+    // Fix 9(b): disconnect in a finally — the old code returned
+    // {valid:false} on a getMe failure WITHOUT disconnecting, orphaning
+    // the client (not in pendingClients, so no TTL sweep ever cleans it
+    // up). Its updates loop then throws TIMEOUT forever.
+    const { client } = await this.createClient(sessionString);
     try {
-      const { client } = await this.createClient(sessionString);
       const me: any = await client.getMe();
-      await client.disconnect();
       return {
         valid: true,
         telegramUserId: me?.id?.toString(),
@@ -440,6 +551,8 @@ export class GramJsTelegramService implements ITelegramService {
       };
     } catch {
       return { valid: false };
+    } finally {
+      await client.disconnect().catch(() => {});
     }
   }
 

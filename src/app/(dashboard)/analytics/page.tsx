@@ -65,8 +65,8 @@ export default function AnalyticsPage() {
           <div className="text-neutral-300 leading-relaxed">
             <span className="font-bold text-white">Indexed Storage Statistics: </span>
             The metrics below reflect the files indexed and managed through your StorageVault account.
-            Files are hosted in your personal Telegram Saved Messages. Telegram does not enforce
-            an arbitrary quota on personal messages, allowing unlimited storage up to 2GB per file.
+            Files are hosted in your personal Telegram Saved Messages. Telegram allows up to 2 GB per file,
+            and very heavy or automated use can lead to Telegram restricting the account.
           </div>
         </div>
 
@@ -81,8 +81,8 @@ export default function AnalyticsPage() {
             </div>
             <DataPillar3D />
             <div className="flex items-center justify-between text-xs text-neutral-400 pt-2 border-t border-neutral-800/80 font-mono">
-              <span>Sovereignty: 100%</span>
-              <span>Quota: Unlimited</span>
+              <span>Stored in your Telegram</span>
+              <span>Per-file limit: 2 GB (Telegram)</span>
             </div>
           </div>
 

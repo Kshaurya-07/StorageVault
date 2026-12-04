@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
+  LogOut,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -29,6 +30,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [updatingPassword, setUpdatingPassword] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -123,6 +125,35 @@ export default function SettingsPage() {
     }
   };
 
+  const handleDisconnectTelegram = async () => {
+    if (
+      !confirm(
+        "Disconnect your Telegram account? This revokes your Telegram session on Telegram's servers and removes the stored session from StorageVault. Your files stay safe in your Telegram Saved Messages."
+      )
+    ) {
+      return;
+    }
+
+    setDisconnecting(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/telegram/disconnect", { method: "POST" });
+      if (res.ok) {
+        setTgStatus({ connected: false });
+        setMsg({
+          type: "success",
+          text: "Telegram account disconnected. Your files remain in your Telegram Saved Messages.",
+        });
+      } else {
+        setMsg({ type: "error", text: "Failed to disconnect Telegram account." });
+      }
+    } catch {
+      setMsg({ type: "error", text: "Network error disconnecting Telegram account." });
+    } finally {
+      setDisconnecting(false);
+    }
+  };
+
   return (
     <>
       <Header title="Account Settings" />
@@ -154,11 +185,11 @@ export default function SettingsPage() {
                 <span>Cryptographic Key Management</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Zero-Knowledge Vault Perimeter
+                Your Vault, Protected
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Your StorageVault session credentials and PostgreSQL metadata partitions are protected with authenticated AES-256-GCM ciphers.
-                Files are streamed directly into your Telegram account without persistent disk exposure on our host machines.
+                Your StorageVault session and file metadata are protected with encrypted storage.
+                Files are streamed directly into your Telegram account without being kept on our servers&apos; disks.
               </p>
             </div>
             <div className="md:col-span-4 h-[160px] flex items-center justify-center">
@@ -200,7 +231,7 @@ export default function SettingsPage() {
 
         {/* Telegram Connection Management Card */}
         <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center">
                 <Send className="w-5 h-5" />
@@ -215,13 +246,41 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <Link
-              href="/connect-telegram"
-              className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 text-xs font-semibold transition"
-            >
-              {tgStatus.connected ? "Manage Connection" : "Connect Now"}
-            </Link>
+            {tgStatus.connected ? (
+              <button
+                onClick={handleDisconnectTelegram}
+                disabled={disconnecting}
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/60 disabled:opacity-50 text-red-200 border border-red-900/70 text-xs font-semibold transition"
+              >
+                {disconnecting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <LogOut className="w-3.5 h-3.5" />
+                )}
+                <span>{disconnecting ? "Disconnecting..." : "Disconnect Telegram"}</span>
+              </button>
+            ) : (
+              <Link
+                href="/connect-telegram"
+                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 text-xs font-semibold transition"
+              >
+                Connect Now
+              </Link>
+            )}
           </div>
+
+          {tgStatus.connected && (
+            <p className="text-xs text-neutral-400 leading-relaxed border-t border-neutral-800 pt-4">
+              Disconnecting revokes your Telegram session on Telegram&apos;s servers and deletes
+              the stored session from StorageVault, so the session can no longer be used. Your
+              files stay safe in your Telegram Saved Messages — only the link between
+              StorageVault and Telegram is removed. You can reconnect anytime from the{" "}
+              <Link href="/connect-telegram" className="text-white underline underline-offset-2">
+                Connect Telegram
+              </Link>{" "}
+              page.
+            </p>
+          )}
         </div>
 
         {/* Change Password Card */}

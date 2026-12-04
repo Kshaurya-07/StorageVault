@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
       connectedAt: conn?.connectedAt?.toISOString() || null,
     });
   } catch (error: any) {
-    console.error("Telegram status error:", error);
+    console.error("Telegram status error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Failed to fetch Telegram status" }, { status: 500 });
   }
 }

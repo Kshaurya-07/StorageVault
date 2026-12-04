@@ -128,8 +128,8 @@ export default function DashboardPage() {
                   Connect Your Telegram Saved Messages
                 </h3>
                 <p className="text-xs text-neutral-400 mt-0.5 max-w-xl">
-                  StorageVault uses your personal Telegram account as your private sovereign cloud.
-                  Link your account to unlock unlimited uploads, streaming downloads, and AI indexing.
+                  StorageVault uses your personal Telegram account as your private cloud.
+                  Link your account to upload files, stream downloads, and use AI indexing.
                 </p>
               </div>
             </div>
@@ -159,7 +159,7 @@ export default function DashboardPage() {
             <Storage3DStack usedBytes={analytics?.totalSizeBytes || 0} />
             <div className="flex items-center justify-between text-xs text-neutral-400 pt-2 border-t border-neutral-800/80 font-mono">
               <span>Indexed: {analytics?.formattedTotalSize || "0 B"}</span>
-              <span>Quota: Unlimited</span>
+              <span>Per-file limit: 2 GB (Telegram)</span>
             </div>
           </div>
 

@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
       message: "Telegram 2FA verified. Connected successfully to your personal Saved Messages!",
     });
   } catch (error: any) {
-    console.error("Telegram verify-2fa error:", error);
+    console.error("Telegram verify-2fa error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
       { error: error.message || "Invalid 2FA password." },
       { status: 400 }

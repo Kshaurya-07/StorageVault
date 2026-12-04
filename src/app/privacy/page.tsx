@@ -1,0 +1,127 @@
+"use client";
+
+import Navbar from "@/components/Navbar";
+import Shield3DVault from "@/components/3d/Shield3DVault";
+import {
+  ShieldCheck,
+  Lock,
+  Cpu,
+  EyeOff,
+  ServerOff,
+  KeyRound,
+  CheckCircle2,
+} from "lucide-react";
+
+export default function PrivacyPage() {
+  const securityPillars = [
+    {
+      icon: EyeOff,
+      title: "No AI Training on User Files or Queries",
+      description:
+        "Neither your search prompts nor your file metadata are ever used to train or fine-tune machine learning models.",
+    },
+    {
+      icon: ServerOff,
+      title: "No Files Stored on Our Disk",
+      description:
+        "Our servers never keep permanent copies of your files. During uploads and downloads, files pass through server memory on their way between your browser and Telegram, and are freed afterwards.",
+    },
+    {
+      icon: Lock,
+      title: "Encrypted Telegram Sessions at Rest",
+      description:
+        "Your Telegram session is encrypted at rest using AES-256-GCM. The server decrypts it when it needs to talk to Telegram on your behalf, so files do pass through server memory. Telegram Saved Messages are not end-to-end encrypted.",
+    },
+    {
+      icon: KeyRound,
+      title: "Strict Per-User Isolation",
+      description:
+        "Every database query and file operation is filtered by the authenticated user, so one user cannot read, download, search, or delete another user's files.",
+    },
+    {
+      icon: Cpu,
+      title: "Ephemeral AI Processing",
+      description:
+        "AI queries are processed on demand into database filters. There is no persistent cross-session conversational memory, no persistent user profiling, and no autonomous background scanning.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Personal Saved Messages Routing",
+      description:
+        "Unlike bot-based apps that put all user files into a shared channel, StorageVault connects to each user's personal Telegram account and works only within their private Saved Messages.",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-[#0a0a0a] text-neutral-100">
+      <Navbar />
+
+      <main className="pt-28 md:pt-32 p-6 md:p-8 max-w-5xl mx-auto w-full space-y-8">
+        {/* Hero Banner with 3D Shield */}
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-neutral-800 relative overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-8 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-semibold">
+                <ShieldCheck className="w-3.5 h-3.5 text-neutral-400" />
+                <span>Private by Design</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                Privacy &amp; Security
+              </h2>
+              <p className="text-xs text-neutral-400 leading-relaxed max-w-2xl">
+                Your files stay in your own Telegram account — we do not store them on our disk.
+                To upload and download, the server decrypts your Telegram session and files pass
+                through server memory on the way to Telegram. Telegram Saved Messages are not
+                end-to-end encrypted.
+              </p>
+            </div>
+            <div className="md:col-span-4 h-[160px] flex items-center justify-center">
+              <Shield3DVault className="w-full h-full" />
+            </div>
+          </div>
+        </div>
+
+        {/* Pillars Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {securityPillars.map((pillar, idx) => {
+            const Icon = pillar.icon;
+            return (
+              <div
+                key={idx}
+                className="glass-card rounded-2xl p-6 border border-neutral-800 space-y-3"
+              >
+                <div className="w-10 h-10 rounded-xl bg-neutral-800 border border-neutral-700 text-white flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-sm font-bold text-white">{pillar.title}</h3>
+                <p className="text-xs text-neutral-400 leading-relaxed">
+                  {pillar.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Privacy Practices Checklist */}
+        <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4">
+          <h3 className="text-sm font-bold text-white">How We Handle Your Data</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            {[
+              "Owner checks on protected API endpoints",
+              "HttpOnly, SameSite=Lax, Secure session cookies",
+              "No shared bot channels — your own Telegram account only",
+              "Encryption keys kept server-side, never in client bundles",
+              "Delete your account to purge your metadata and sessions",
+              "Owner filtering applied before AI search results are returned",
+            ].map((item, idx) => (
+              <div key={idx} className="flex items-center gap-2 text-neutral-300">
+                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

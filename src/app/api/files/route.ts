@@ -131,7 +131,7 @@ export async function GET(req: NextRequest) {
       offset,
     });
   } catch (error: any) {
-    console.error("List files error:", error);
+    console.error("List files error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Failed to list files" }, { status: 500 });
   }
 }
@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
     const result = await Promise.race([handleUpload(req), timeoutPromise]);
     return result;
   } catch (error: any) {
-    console.error("Upload file error:", error);
+    console.error("Upload file error:", error instanceof Error ? error.message : "Unknown error");
     const isTimeout = error?.message?.includes("timed out");
     return NextResponse.json(
       {
@@ -178,6 +178,12 @@ export async function POST(req: NextRequest) {
 
 /** The actual upload logic, separated so POST can race it against a timeout. */
 async function handleUpload(req: NextRequest) {
+  // Fix 9(c): diagnostic stage logging. The stage name is kept in a
+  // variable so the catch block can report exactly where the upload
+  // failed. Logs carry filename + size only — never session strings,
+  // file contents, or other sensitive values.
+  let stage = "auth";
+  let logPrefix = "[upload]";
   try {
     const session = await getCurrentUser(req);
     if (!session) {
@@ -185,6 +191,7 @@ async function handleUpload(req: NextRequest) {
     }
 
     // Check user's Telegram connection
+    stage = "telegram-connection-check";
     const conn = await prisma.telegramConnection.findUnique({
       where: { userId: session.userId },
     });
@@ -205,6 +212,7 @@ async function handleUpload(req: NextRequest) {
     }
 
     // Decrypt the user's personal Telegram session
+    stage = "decrypt-session";
     let sessionString: string;
     try {
       sessionString = decryptData(conn.encryptedSessionReference);
@@ -221,6 +229,7 @@ async function handleUpload(req: NextRequest) {
     // a temp file on disk and is never fully buffered in server memory
     // (prevents OOM on multi-GB uploads). The temp file is always cleaned
     // up in the finally block below.
+    stage = "parse-upload";
     let parsed: ParsedUpload | null = null;
     try {
       parsed = await parseMultipartUpload(req);
@@ -237,12 +246,20 @@ async function handleUpload(req: NextRequest) {
     const mimeType = parsed.mimeType;
     const customTags = parsed.tags;
     const category = detectCategory(originalFilename, mimeType);
+    logPrefix = `[upload ${originalFilename} (${parsed.fileSize} bytes)]`;
+    console.log(`${logPrefix} upload received`);
 
     try {
       // Upload to the authenticated user's Saved Messages via MTProto.
       // The file streams from the temp file on disk (gramjs reads it in
       // chunks), so server RAM stays flat regardless of file size.
+      stage = "telegram-service";
       const telegramService = await getTelegramService();
+      console.log(`${logPrefix} Telegram service obtained`);
+
+      stage = "telegram-upload";
+      const uploadStarted = Date.now();
+      console.log(`${logPrefix} Telegram upload starting`);
       const uploadResult = await telegramService.uploadToSavedMessages({
         sessionString,
         filePath: parsed.filePath,
@@ -250,8 +267,10 @@ async function handleUpload(req: NextRequest) {
         fileName: originalFilename,
         mimeType,
       });
+      console.log(`${logPrefix} Telegram upload done in ${Date.now() - uploadStarted}ms`);
 
     // Record metadata in database
+      stage = "save-metadata";
       const createdFile = await prisma.file.create({
         data: {
           ownerUserId: session.userId,
@@ -310,7 +329,12 @@ async function handleUpload(req: NextRequest) {
       await cleanupUpload(parsed);
     }
   } catch (error: any) {
-    console.error("Upload file error:", error);
+    // Fix 9(c): log the error message AND the stage that failed, so the
+    // next retry's logs show exactly where the upload died.
+    console.error(
+      `${logPrefix} upload failed at stage "${stage}":`,
+      error instanceof Error ? error.message : "Unknown error"
+    );
     // Generic message: raw error text can leak Telegram/crypto internals.
     return NextResponse.json(
       { error: "Failed to upload file to Telegram Saved Messages." },
