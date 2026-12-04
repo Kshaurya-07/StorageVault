@@ -1,4 +1,5 @@
 import { TelegramClient, Api, sessions, client as tgClient } from "telegram";
+import { ConnectionTCPObfuscated } from "telegram/network";
 import { Logger, LogLevel } from "telegram/extensions/Logger";
 type StringSessionInstance = InstanceType<typeof sessions.StringSession>;
 const { StringSession } = sessions;
@@ -133,11 +134,20 @@ export class GramJsTelegramService implements ITelegramService {
     const session = new StringSession(sessionString);
     const client = new TelegramClient(session, this.apiId, this.apiHash, {
       connectionRetries: 3,
-      // Fix 9(a): WebSocket Secure (wss://, port 443) instead of raw TCP
-      // (TCPFull, port 80). Raw MTProto-over-TCP on port 80 is unstable
-      // from Render — clients connect then immediately drop, and the
-      // updates long-poll loop throws TIMEOUT forever. WSS on 443 is far
-      // more reliable in cloud environments.
+      // TRANSPORT (audit 2026-12-04): use obfuscated MTProto-over-TCP.
+      // The previous "useWSS: true" fix did NOT switch transports in
+      // Node.js — gramjs has no WebSocket connection class in its Node
+      // build (network/connection/ only ships TCP classes), and useWSS
+      // only flips the port 80 -> 443 in TelegramClient.connect().
+      // The client was therefore still plain ConnectionTCPFull, which
+      // Render's network path drops right after connect (client connects
+      // then immediately disconnects; updates loop throws TIMEOUT
+      // forever). ConnectionTCPObfuscated wraps MTProto in an
+      // obfuscated stream (random-looking bytes, abridged framing),
+      // which is what Telegram clients use to get past DPI/firewalls
+      // that interfere with plain MTProto. This is a real transport
+      // change; useWSS below only selects port 443.
+      connection: ConnectionTCPObfuscated,
       useWSS: true,
       // Silence GramJS' built-in logger: it defaults to INFO and writes to
       // stdout (server logs), and its internal error paths print raw error
