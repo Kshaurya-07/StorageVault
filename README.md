@@ -8,6 +8,14 @@ A private cloud drive built on your own Telegram account. Each user connects the
 
 StorageVault gives you a private cloud drive using the Telegram account you already own. Create an account, connect your Telegram, and upload your files — they live in your personal Saved Messages, and only you can see them.
 
+## How to Use
+
+1. **Create an account** — Sign up with your email and password.
+2. **Connect your Telegram** — Open the Telegram connection wizard, enter your phone number, enter the confirmation code sent to your Telegram, and enter your cloud 2FA password if you have one.
+3. **Upload your files** — Drag and drop files or browse to select them. Files up to 2 GB upload directly; larger files up to 50 GB upload in parts and resume if interrupted.
+4. **Find and organize** — Search, filter by type, add tags, or star your favorites.
+5. **Download or preview** — Open any file to preview it or download it back to your device.
+
 ## Features
 
 - Sign in, registration, and password reset
