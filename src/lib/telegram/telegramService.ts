@@ -105,7 +105,16 @@ export async function getTelegramService(): Promise<ITelegramService> {
     return new GramJsTelegramService(parseInt(apiId, 10), apiHash);
   }
 
-  // Fallback / default to high-fidelity Mock service
+  // Fallback / default to high-fidelity Mock service.
+  // WARN LOUDLY when the operator asked for "real" but the credentials are
+  // missing/invalid: silently uploading into the mock would look like
+  // success while nothing reaches Telegram. This is a config error, not
+  // a mode — surface it in the logs so it can never hide.
+  if (mode === "real") {
+    console.warn(
+      "[telegram] TELEGRAM_MODE=real but TELEGRAM_API_ID/HASH are missing or placeholder — falling back to MockTelegramService. Uploads will NOT reach Telegram."
+    );
+  }
   const { MockTelegramService } = await import("./mockTelegramService");
   return MockTelegramService.getInstance();
 }

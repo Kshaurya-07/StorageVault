@@ -71,6 +71,14 @@ export default function FileUploadModal() {
     (it) => it.status === "done" || it.status === "cancelled" || it.status === "error"
   ).length;
 
+  // Files waiting to be started. The Start button must be enabled exactly
+  // when there is something to start — the old condition disabled it
+  // whenever ANY item was "queued" (activeCount includes queued), so a
+  // freshly added file could never be started from this button.
+  const hasStartable = items.some(
+    (it) => it.status === "queued" || it.status === "error"
+  );
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
       <div className="w-full max-w-xl bg-[#0f0f0f] border border-neutral-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
@@ -353,16 +361,18 @@ export default function FileUploadModal() {
             </button>
             <button
               onClick={startAll}
-              disabled={items.length === 0 || activeCount > 0}
+              disabled={!hasStartable}
               className="flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold text-xs px-5 py-3 rounded-xl shadow-lg shadow-black/40 transition min-h-[48px]"
             >
               <UploadCloud className="w-3.5 h-3.5" />
               <span>
-                {activeCount > 0
-                  ? "Uploading…"
-                  : doneCount > 0 && doneCount === items.length
-                    ? "All done"
-                    : "Start Upload"}
+                {hasStartable
+                  ? "Start Upload"
+                  : activeCount > 0
+                    ? "Uploading…"
+                    : doneCount > 0 && doneCount === items.length
+                      ? "All done"
+                      : "Start Upload"}
               </span>
             </button>
           </div>

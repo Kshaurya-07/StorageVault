@@ -259,15 +259,32 @@ export async function parseChunkUpload(req: NextRequest): Promise<ParsedChunk> {
 
   return new Promise<ParsedChunk>((resolve, reject) => {
     let settled = false;
+    // Inactivity watchdog (see below): cleared when the parse settles.
+    let watchdog: ReturnType<typeof setInterval> | undefined;
+    // Timestamp of the last received data. A chunk always streams data
+    // continuously (or finishes) well within 2 minutes of the last byte;
+    // a stream that goes silent that long is stalled, not slow.
+    let lastActivity = Date.now();
+    const bumpActivity = () => {
+      lastActivity = Date.now();
+    };
+    const stopWatchdog = () => {
+      if (watchdog) {
+        clearInterval(watchdog);
+        watchdog = undefined;
+      }
+    };
     const settleReject = async (err: Error) => {
       if (settled) return;
       settled = true;
+      stopWatchdog();
       if (tmpPath) await fs.unlink(tmpPath).catch(() => {});
       reject(err);
     };
     const settleResolve = (value: ParsedChunk) => {
       if (settled) return;
       settled = true;
+      stopWatchdog();
       resolve(value);
     };
 
@@ -292,6 +309,7 @@ export async function parseChunkUpload(req: NextRequest): Promise<ParsedChunk> {
     });
 
     busboy.on("field", (name, value) => {
+      bumpActivity();
       if (name === "uploadId" && !uploadId) uploadId = value.trim();
       else if (name === "chunkIndex" && !chunkIndexRaw) chunkIndexRaw = value.trim();
     });
@@ -302,6 +320,7 @@ export async function parseChunkUpload(req: NextRequest): Promise<ParsedChunk> {
         return;
       }
       sawFilePart = true;
+      bumpActivity();
       originalFilename = path.basename(info.filename || "chunk.bin") || "chunk.bin";
 
       tmpPath = path.join(
@@ -321,6 +340,7 @@ export async function parseChunkUpload(req: NextRequest): Promise<ParsedChunk> {
       };
       fileStream.on("limit", abortFile);
       fileStream.on("data", (chunk: Buffer) => {
+        bumpActivity();
         if (fileLimitHit) return;
         fileSize += chunk.length;
         if (fileSize > MAX_CHUNK_BYTES) abortFile();
@@ -384,6 +404,31 @@ export async function parseChunkUpload(req: NextRequest): Promise<ParsedChunk> {
     const nodeStream = Readable.fromWeb(body as any);
     nodeStream.on("error", (err) => busboy.destroy(err));
     nodeStream.pipe(busboy);
+    // Inactivity watchdog: same rationale as the direct-upload parser —
+    // busboy has no built-in timeout, so a silent stream would hang until
+    // the caller's timeout with no error. Fail fast with a clear error.
+    const WATCHDOG_IDLE_MS = 120_000;
+    watchdog = setInterval(() => {
+      if (settled) {
+        stopWatchdog();
+        return;
+      }
+      if (Date.now() - lastActivity > WATCHDOG_IDLE_MS) {
+        stopWatchdog();
+        try {
+          nodeStream.destroy();
+        } catch {
+          /* already closed */
+        }
+        busboy.destroy();
+        void settleReject(
+          new ChunkedUploadError(
+            "BAD_REQUEST",
+            "Chunk upload stalled: no data received for 2 minutes. Please check your connection and retry."
+          )
+        );
+      }
+    }, 20_000);
   });
 }
 

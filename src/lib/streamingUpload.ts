@@ -73,15 +73,32 @@ export async function parseMultipartUpload(
 
   return new Promise<ParsedUpload>((resolve, reject) => {
     let settled = false;
+    // Inactivity watchdog (see below): cleared when the parse settles.
+    let watchdog: ReturnType<typeof setInterval> | undefined;
+    // Timestamp of the last received data. A legitimate upload always has
+    // data flowing (or finishes) well within 2 minutes of the last chunk;
+    // a stream that goes silent that long is stalled, not slow.
+    let lastActivity = Date.now();
+    const bumpActivity = () => {
+      lastActivity = Date.now();
+    };
+    const stopWatchdog = () => {
+      if (watchdog) {
+        clearInterval(watchdog);
+        watchdog = undefined;
+      }
+    };
     const settleReject = async (err: Error) => {
       if (settled) return;
       settled = true;
+      stopWatchdog();
       if (tmpPath) await fs.unlink(tmpPath).catch(() => {});
       reject(err);
     };
     const settleResolve = (value: ParsedUpload) => {
       if (settled) return;
       settled = true;
+      stopWatchdog();
       resolve(value);
     };
 
@@ -112,6 +129,7 @@ export async function parseMultipartUpload(
         return;
       }
       sawFilePart = true;
+      bumpActivity();
 
       // Basename only: the filename is later stored/displayed, never used as a path.
       const rawName = info.filename || "unnamed_file";
@@ -136,6 +154,7 @@ export async function parseMultipartUpload(
       };
       fileStream.on("limit", abortFile);
       fileStream.on("data", (chunk: Buffer) => {
+        bumpActivity();
         if (fileLimitHit) return; // draining after abort — discard
         fileSize += chunk.length;
         // Defense in depth: enforce the cap even if the parser's own limit
@@ -153,6 +172,7 @@ export async function parseMultipartUpload(
     });
 
     busboy.on("field", (name, value) => {
+      bumpActivity();
       if (name === "tags" && tags === null) {
         tags = value;
       }
@@ -212,6 +232,34 @@ export async function parseMultipartUpload(
       busboy.destroy(err);
     });
     nodeStream.pipe(busboy);
+    // Inactivity watchdog: busboy has no built-in timeout — if the request
+    // stream goes silent mid-upload (network stall, proxy cut, client gone)
+    // it would otherwise hang until the route's 15-minute timeout with no
+    // log and no error. Fail fast with a clear, retryable error instead.
+    // 120s of silence is far beyond any legitimate lull: data flows
+    // continuously while a file uploads, and every chunk resets the clock.
+    const WATCHDOG_IDLE_MS = 120_000;
+    watchdog = setInterval(() => {
+      if (settled) {
+        stopWatchdog();
+        return;
+      }
+      if (Date.now() - lastActivity > WATCHDOG_IDLE_MS) {
+        stopWatchdog();
+        try {
+          nodeStream.destroy();
+        } catch {
+          /* already closed */
+        }
+        busboy.destroy();
+        void settleReject(
+          new UploadParseError(
+            "BAD_REQUEST",
+            "Upload stalled: no data received for 2 minutes. Please check your connection and retry."
+          )
+        );
+      }
+    }, 20_000);
   });
 }
 

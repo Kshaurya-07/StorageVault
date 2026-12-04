@@ -383,6 +383,15 @@ export class GramJsTelegramService implements ITelegramService {
         await c.disconnect().catch(() => {});
         const c2 = (await this.createClient(sessionString)).client;
         console.log(`${logPrefix} reconnect done (connected=${c2.connected})`);
+        // BUG FIX: the old code returned c2 without checking it. If the
+        // reconnect also failed, sendFile ran on a dead client and hung
+        // inside GramJS' internal retry loop. Fail loudly instead.
+        if (!c2.connected) {
+          await c2.disconnect().catch(() => {});
+          throw new Error(
+            "Telegram client failed to connect after reconnect — the MTProto connection could not be established."
+          );
+        }
         return c2;
       }
       return c;

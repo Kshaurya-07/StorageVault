@@ -105,6 +105,19 @@ export async function getCurrentUser(
 ): Promise<UserSession | null> {
   let token: string | undefined;
 
+  // When auth fails, the handler returns 401 WITHOUT reading the request
+  // body — and an unconsumed upload stream delays that response for tens
+  // of seconds (verified live: POST /api/files with a body hung 20-30s
+  // until the body was cancelled). Cancel it so the 401 goes out fast.
+  // No-op for GETs (body is null) and for callers without a request.
+  const drainBody = async () => {
+    try {
+      await req?.body?.cancel();
+    } catch {
+      /* body already closed/disturbed — ignore */
+    }
+  };
+
   if (req) {
     // Check Authorization header first
     const authHeader = req.headers.get("authorization");
@@ -127,9 +140,15 @@ export async function getCurrentUser(
     }
   }
 
-  if (!token) return null;
+  if (!token) {
+    await drainBody();
+    return null;
+  }
   const session = await verifySessionToken(token);
-  if (!session) return null;
+  if (!session) {
+    await drainBody();
+    return null;
+  }
 
   // Re-validate against the database: status + token version.
   // This is what makes logout/password-change/suspension actually take effect.
@@ -138,11 +157,21 @@ export async function getCurrentUser(
       where: { id: session.userId },
       select: { id: true, accountStatus: true, tokenVersion: true },
     });
-    if (!user) return null;
-    if ((user.accountStatus as string) !== "ACTIVE") return null;
-    if (user.tokenVersion !== (session.tokenVersion ?? 0)) return null;
+    if (!user) {
+      await drainBody();
+      return null;
+    }
+    if ((user.accountStatus as string) !== "ACTIVE") {
+      await drainBody();
+      return null;
+    }
+    if (user.tokenVersion !== (session.tokenVersion ?? 0)) {
+      await drainBody();
+      return null;
+    }
   } catch {
     // Fail closed: if we cannot validate the session, deny access.
+    await drainBody();
     return null;
   }
 
