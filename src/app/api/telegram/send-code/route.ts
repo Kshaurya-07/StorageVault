@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     const { phoneNumber } = await req.json();
     if (!phoneNumber || typeof phoneNumber !== "string") {
       return NextResponse.json(
-        { error: "Valid international phone number is required (e.g. +1234567890)." },
+        { error: "Valid international phone number is required (e.g. +919XXXXXXXXX)." },
         { status: 400 }
       );
     }
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     const cleanPhone = phoneNumber.trim();
     if (!E164_RE.test(cleanPhone)) {
       return NextResponse.json(
-        { error: "Phone number must be in international format, e.g. +1234567890." },
+        { error: "Phone number must be in international format, e.g. +919XXXXXXXXX." },
         { status: 400 }
       );
     }

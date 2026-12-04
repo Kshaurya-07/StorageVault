@@ -104,7 +104,7 @@ export const SHOWCASE_ROWS: readonly ShowcaseRowItem[] = [
       "Find files by describing them. No training on your files or queries.",
     ctaLabel: "Try it ↗",
     previewTitle: "Find PDFs from last week.",
-    previewSubtitle: "Plain English → SQL filters",
+    previewSubtitle: "Any language → search filters",
     serifHeading: true,
     canvasMode: 0,
   },

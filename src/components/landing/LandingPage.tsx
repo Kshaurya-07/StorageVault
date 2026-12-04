@@ -332,7 +332,7 @@ export default function LandingPage() {
             <h1>Storage with real gravity.</h1>
             <p className={styles.heroSub}>
               Your Telegram Saved Messages, turned into a private drive you can search in
-              plain English. We keep the index, not a copy.
+              any language. We keep the index, not a copy.
               <br />
               <br />
               <span className={styles.mono}>
@@ -528,8 +528,12 @@ export default function LandingPage() {
                     <span>invoice-204.pdf</span>
                     <span>1.2 MB</span>
                   </div>
-                  <h4>Ask in plain English.</h4>
-                  <span>Questions become database filters scoped to your account.</span>
+                  <h4>Ask in any language.</h4>
+                  <span>
+                    Ask in Hindi, Hinglish, Tamil, or any language you speak — your
+                    question is understood and turned into a search scoped to your
+                    account.
+                  </span>
                 </div>
 
                 <div
@@ -647,7 +651,7 @@ export default function LandingPage() {
         </section>
 
         {/* Three Steps */}
-        <section className={styles.stepsSection} data-l="How it works">
+        <section className={styles.stepsSection} id="how-it-works" data-l="How it works">
           <div className={styles.wrap}>
             <span className={styles.mono}>
               <span className={styles.dot} />
