@@ -329,7 +329,7 @@ export default function LandingPage() {
             <span className={`${styles.mono} ${styles.heroKicker}`}>
               Personal Telegram cloud · files up to 50 GB
             </span>
-            <h1>Storage with real gravity.</h1>
+            <h1>Enterprise-grade storage, powered by Telegram.</h1>
             <p className={styles.heroSub}>
               Your Telegram Saved Messages, turned into a private drive you can search in
               any language. We keep the index, not a copy.
