@@ -128,11 +128,11 @@ export default function Storage3DStack({
           layerY,
           radiusX
         );
-        topGrad.addColorStop(0, i === layerCount - 1 ? "rgba(255, 255, 255, 0.18)" : "rgba(35, 35, 35, 0.9)");
-        topGrad.addColorStop(1, "rgba(18, 18, 18, 0.95)");
+        topGrad.addColorStop(0, i === layerCount - 1 ? "rgba(255, 77, 28, 0.28)" : "rgba(43, 43, 49, 0.92)");
+        topGrad.addColorStop(1, "rgba(18, 18, 20, 0.96)");
         ctx.fillStyle = topGrad;
         ctx.fill();
-        ctx.strokeStyle = i === layerCount - 1 ? "rgba(255, 255, 255, 0.35)" : "rgba(255, 255, 255, 0.1)";
+        ctx.strokeStyle = i === layerCount - 1 ? "rgba(255, 122, 53, 0.65)" : "rgba(255, 255, 255, 0.1)";
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -163,14 +163,19 @@ export default function Storage3DStack({
       ctx.beginPath();
       ctx.moveTo(centerX, topDiskY - 20);
       ctx.lineTo(centerX, bottomDiskY + 10);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.strokeStyle = "rgba(255, 77, 28, 0.6)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       // Top Beacon Ring
       ctx.beginPath();
+      ctx.arc(centerX, topDiskY - 20, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 77, 28, 0.22)";
+      ctx.fill();
+
+      ctx.beginPath();
       ctx.arc(centerX, topDiskY - 20, 3, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#ff4d1c";
       ctx.fill();
 
       ctx.restore();
@@ -194,7 +199,7 @@ export default function Storage3DStack({
       aria-label="3D Storage Stack Visualizer"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         SPATIAL DRIVE ARRAY
       </div>
     </div>

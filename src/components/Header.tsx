@@ -87,16 +87,16 @@ export default function Header({
 
   return (
     <>
-      <header className="h-16 border-b border-neutral-800 bg-[#0a0a0a]/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 gap-2">
+      <header className="h-16 border-b border-[#222226] bg-[#0a0a0b]/90 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between px-4 sm:px-6 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <button
             onClick={toggle}
-            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 transition shrink-0"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-[#121214] hover:bg-[#1b1b1f] text-[#cfcfd4] hover:text-[#f2f0ee] border border-[#222226] transition shrink-0"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <h1 className="text-base sm:text-lg font-bold text-white capitalize truncate">
+          <h1 className="text-base sm:text-lg font-medium tracking-[-0.03em] text-[#f2f0ee] capitalize truncate">
             {title || "StorageVault Dashboard"}
           </h1>
         </div>
@@ -106,13 +106,13 @@ export default function Header({
           onSubmit={handleSearchSubmit}
           className="relative max-w-md w-full mx-6 hidden sm:block"
         >
-          <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search by name, tag, or AI query (e.g. 'Show PDFs > 50MB')..."
             value={searchVal}
             onChange={(e) => setSearchVal(e.target.value)}
-            className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 transition"
+            className="w-full bg-[#121214] border border-[#222226] rounded-full pl-10 pr-4 py-2 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
           />
         </form>
 
@@ -123,11 +123,11 @@ export default function Header({
             href="/connect-telegram"
             className={`hidden md:flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium border transition min-h-[40px] ${
               tgStatus.connected
-                ? "bg-neutral-900 border-neutral-700 text-white hover:bg-neutral-850"
-                : "bg-neutral-900/60 border-neutral-800 text-neutral-400 hover:bg-neutral-850"
+                ? "bg-[#121214] border-[#222226] text-[#f2f0ee] hover:border-[#34343b]"
+                : "bg-[#121214] border-[#222226] text-[#7d7d85] hover:text-[#f2f0ee] hover:border-[#34343b]"
             }`}
           >
-            <Send className={`w-3.5 h-3.5 ${tgStatus.connected ? "text-white" : "text-neutral-400"}`} />
+            <Send className={`w-3.5 h-3.5 ${tgStatus.connected ? "text-[#ff4d1c]" : "text-[#7d7d85]"}`} />
             <span>
               {tgStatus.connected
                 ? `@${tgStatus.username || "Saved Messages"}`
@@ -135,24 +135,24 @@ export default function Header({
             </span>
             <div
               className={`w-2 h-2 rounded-full ${
-                tgStatus.connected ? "bg-white animate-pulse" : "bg-neutral-600"
+                tgStatus.connected ? "bg-[#ff4d1c] animate-pulse" : "bg-[#3b3b41]"
               }`}
             />
           </Link>
 
-          {/* Upload Button — icon-only on phones, labeled on sm+ */}
+          {/* Upload Button — landing vermilion pill CTA */}
           <button
             onClick={openModal}
-            className="flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 active:scale-[0.98] text-black text-xs font-bold min-w-[44px] min-h-[44px] px-3 sm:px-4 rounded-xl shadow-lg shadow-black/40 transition"
+            className="flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] active:scale-[0.98] text-white text-xs font-medium min-w-[44px] min-h-[40px] px-3.5 sm:px-5 rounded-full transition"
           >
-            <Upload className="w-4 h-4" strokeWidth={2.5} />
+            <Upload className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span className="hidden sm:inline">Upload File</span>
           </button>
 
           {/* User profile / avatar */}
           <Link
             href="/settings"
-            className="min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center text-xs font-bold text-white hover:border-neutral-600 transition"
+            className="min-w-[40px] min-h-[40px] w-10 h-10 rounded-full bg-[#121214] border border-[#222226] flex items-center justify-center text-xs font-medium text-[#f2f0ee] hover:border-[#ff4d1c] transition"
             title={user?.email || "Account"}
           >
             {user?.name ? user.name[0].toUpperCase() : user?.email ? user.email[0].toUpperCase() : <UserIcon className="w-4 h-4" />}

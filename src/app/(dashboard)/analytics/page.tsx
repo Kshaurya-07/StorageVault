@@ -34,24 +34,24 @@ export default function AnalyticsPage() {
       <>
         <Header title="StorageVault Analytics" />
         <main className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
-          <div className="h-40 rounded-2xl bg-neutral-900 animate-pulse" />
+          <div className="h-40 rounded-[14px] bg-[#121214] border border-[#222226] animate-pulse" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="h-64 rounded-2xl bg-neutral-900 animate-pulse" />
-            <div className="h-64 rounded-2xl bg-neutral-900 animate-pulse" />
+            <div className="h-64 rounded-[14px] bg-[#121214] border border-[#222226] animate-pulse" />
+            <div className="h-64 rounded-[14px] bg-[#121214] border border-[#222226] animate-pulse" />
           </div>
         </main>
       </>
     );
   }
 
-  // Semantic category palette — monochrome styling matching app design
+  // Category palette — landing vermilion-ember to obsidian gradient
   const categories = [
-    { key: "DOCUMENT", label: "Documents", barColor: "bg-white", text: "text-neutral-200" },
-    { key: "IMAGE", label: "Images", barColor: "bg-neutral-300", text: "text-neutral-200" },
-    { key: "VIDEO", label: "Videos", barColor: "bg-neutral-400", text: "text-neutral-200" },
-    { key: "AUDIO", label: "Audio", barColor: "bg-neutral-500", text: "text-neutral-200" },
-    { key: "ARCHIVE", label: "Archives", barColor: "bg-neutral-600", text: "text-neutral-200" },
-    { key: "OTHER", label: "Other", barColor: "bg-neutral-700", text: "text-neutral-400" },
+    { key: "DOCUMENT", label: "Documents", barColor: "bg-[#ff4d1c]", text: "text-[#f2f0ee]" },
+    { key: "IMAGE", label: "Images", barColor: "bg-[#ff7a35]", text: "text-[#f2f0ee]" },
+    { key: "VIDEO", label: "Videos", barColor: "bg-[#c5400d]", text: "text-[#f2f0ee]" },
+    { key: "AUDIO", label: "Audio", barColor: "bg-[#9a4a22]", text: "text-[#cfcfd4]" },
+    { key: "ARCHIVE", label: "Archives", barColor: "bg-[#7d7d85]", text: "text-[#cfcfd4]" },
+    { key: "OTHER", label: "Other", barColor: "bg-[#3b3b41]", text: "text-[#7d7d85]" },
   ] as const;
 
   return (
@@ -60,10 +60,10 @@ export default function AnalyticsPage() {
 
       <main className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-8">
         {/* Banner with Clear Storage Label Notice */}
-        <div className="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-start gap-3.5 text-xs">
-          <AlertCircle className="w-4 h-4 text-white shrink-0 mt-0.5" />
-          <div className="text-neutral-300 leading-relaxed">
-            <span className="font-bold text-white">Indexed Storage Statistics: </span>
+        <div className="p-5 rounded-[14px] bg-[#121214] border border-[#222226] flex items-start gap-3.5 text-xs">
+          <AlertCircle className="w-4 h-4 text-[#ff4d1c] shrink-0 mt-0.5" />
+          <div className="text-[#cfcfd4] leading-relaxed">
+            <span className="font-medium text-[#f2f0ee]">Indexed Storage Statistics: </span>
             The metrics below reflect the files indexed and managed through your StorageVault account.
             Files are hosted in your personal Telegram Saved Messages. Up to 50 GB per file is supported (files over 2 GB are split into parts, since Telegram allows 2 GB per single file),
             and very heavy or automated use can lead to Telegram restricting the account.
@@ -72,61 +72,64 @@ export default function AnalyticsPage() {
 
         {/* 3D Isometric Volume Visualizer & Top KPI row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 rounded-2xl bg-neutral-900/60 border border-neutral-800 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-[14px] bg-[#121214] border border-[#222226] p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-sm font-bold text-white">Isometric Volume Matrix</h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300">
-                DISTRIBUTION 3D
+              <h2 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                Isometric Volume Matrix
+              </h2>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-[5px] bg-[#17171a] border border-[#222226] text-[#cfcfd4]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
+                <span>DISTRIBUTION 3D</span>
               </span>
             </div>
             <DataPillar3D />
-            <div className="flex items-center justify-between text-xs text-neutral-400 pt-2 border-t border-neutral-800/80 font-mono">
+            <div className="flex items-center justify-between text-xs text-[#7d7d85] pt-2.5 border-t border-[#222226] font-mono">
               <span>Stored in your Telegram</span>
               <span>Per-file limit: 50 GB</span>
             </div>
           </div>
 
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="glass-card rounded-2xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-2">
+            <div className="glass-card rounded-[14px] p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-2">
                 <span>Total Indexed</span>
-                <HardDrive className="w-4 h-4 text-white" />
+                <HardDrive className="w-4 h-4 text-[#ff4d1c]" />
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-white">
+                <div className="text-3xl font-medium tracking-[-0.04em] text-[#f2f0ee]">
                   {data?.formattedTotalSize || "0 Bytes"}
                 </div>
-                <div className="text-xs text-neutral-400 mt-2 font-mono">
+                <div className="text-xs text-[#7d7d85] mt-2 font-mono">
                   Saved Messages Storage
                 </div>
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-2">
+            <div className="glass-card rounded-[14px] p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-2">
                 <span>Total Files</span>
-                <FolderOpen className="w-4 h-4 text-white" />
+                <FolderOpen className="w-4 h-4 text-[#ff4d1c]" />
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-white">
+                <div className="text-3xl font-medium tracking-[-0.04em] text-[#f2f0ee]">
                   {data?.totalFiles ?? 0}
                 </div>
-                <div className="text-xs text-neutral-400 mt-2 font-mono">
+                <div className="text-xs text-[#7d7d85] mt-2 font-mono">
                   PostgreSQL Metadata Index
                 </div>
               </div>
             </div>
 
-            <div className="glass-card rounded-2xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-2">
+            <div className="glass-card rounded-[14px] p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-2">
                 <span>Recent (7d)</span>
-                <Clock className="w-4 h-4 text-white" />
+                <Clock className="w-4 h-4 text-[#ff4d1c]" />
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-white">
+                <div className="text-3xl font-medium tracking-[-0.04em] text-[#f2f0ee]">
                   {data?.recentUploadsCount ?? 0}
                 </div>
-                <div className="text-xs text-neutral-400 mt-2 font-mono">
+                <div className="text-xs text-[#7d7d85] mt-2 font-mono">
                   New files synced
                 </div>
               </div>
@@ -137,9 +140,9 @@ export default function AnalyticsPage() {
         {/* Breakdown by Category Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Card: File Count Distribution */}
-          <div className="glass-panel p-6 rounded-2xl border border-neutral-800 space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-white" />
+          <div className="glass-panel p-6 rounded-[14px] space-y-4">
+            <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#ff4d1c]" />
               <span>File Count by Category</span>
             </h3>
 
@@ -151,13 +154,13 @@ export default function AnalyticsPage() {
 
                 return (
                   <div key={cat.key} className="space-y-1.5 text-xs">
-                    <div className="flex justify-between text-neutral-300 font-mono">
+                    <div className="flex justify-between text-[#cfcfd4] font-mono">
                       <span className={cat.text}>{cat.label}</span>
                       <span>
                         {count} files ({percentage}%)
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#1b1b1f] overflow-hidden">
                       <div
                         className={`h-full ${cat.barColor} rounded-full transition-all duration-500`}
                         style={{ width: `${percentage}%` }}
@@ -170,9 +173,9 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Card: Storage Size Distribution */}
-          <div className="glass-panel p-6 rounded-2xl border border-neutral-800 space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-white" />
+          <div className="glass-panel p-6 rounded-[14px] space-y-4">
+            <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#ff4d1c]" />
               <span>Storage Size by Category</span>
             </h3>
 
@@ -184,13 +187,13 @@ export default function AnalyticsPage() {
 
                 return (
                   <div key={cat.key} className="space-y-1.5 text-xs">
-                    <div className="flex justify-between text-neutral-300 font-mono">
+                    <div className="flex justify-between text-[#cfcfd4] font-mono">
                       <span className={cat.text}>{cat.label}</span>
                       <span>
                         {formatBytes(bytes)} ({percentage}%)
                       </span>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#1b1b1f] overflow-hidden">
                       <div
                         className={`h-full ${cat.barColor} rounded-full transition-all duration-500`}
                         style={{ width: `${percentage}%` }}
@@ -204,9 +207,9 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Largest Files Table */}
-        <div className="glass-panel p-6 rounded-2xl border border-neutral-800 space-y-4">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-white" />
+        <div className="glass-panel p-6 rounded-[14px] space-y-4">
+          <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
+            <HardDrive className="w-4 h-4 text-[#ff4d1c]" />
             <span>Largest Files in StorageVault</span>
           </h3>
 
@@ -214,7 +217,7 @@ export default function AnalyticsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-neutral-800 text-neutral-400 text-xs uppercase font-mono">
+                  <tr className="border-b border-[#222226] text-[#7d7d85] text-[11px] uppercase font-mono tracking-[0.06em]">
                     <th className="py-2.5 px-3">Filename</th>
                     <th className="py-2.5 px-3">Category</th>
                     <th className="py-2.5 px-3">Size</th>
@@ -226,27 +229,27 @@ export default function AnalyticsPage() {
                   {data.largestFiles.map((file) => (
                     <tr
                       key={file.id}
-                      className="border-b border-neutral-850 hover:bg-neutral-900 transition"
+                      className="border-b border-[#222226] hover:bg-[#17171a] transition"
                     >
-                      <td className="py-2.5 px-3 font-medium text-white max-w-xs truncate">
+                      <td className="py-2.5 px-3 font-medium text-[#f2f0ee] max-w-xs truncate">
                         {file.displayFilename}
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="text-[10px] px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300 font-mono">
+                        <span className="text-[10px] px-2 py-0.5 rounded-[5px] bg-[#17171a] border border-[#2c2c32] text-[#cfcfd4] font-mono">
                           {file.category}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-neutral-200">
+                      <td className="py-2.5 px-3 font-mono text-[#cfcfd4]">
                         {formatBytes(file.fileSizeBytes)}
                       </td>
-                      <td className="py-2.5 px-3 text-neutral-400 font-mono">
+                      <td className="py-2.5 px-3 text-[#7d7d85] font-mono">
                         {new Date(file.uploadedAt).toLocaleDateString()}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         <a
                           href={`/api/files/${file.id}/download`}
                           download={file.originalFilename}
-                          className="inline-flex items-center gap-1 text-white hover:underline font-semibold"
+                          className="inline-flex items-center gap-1 text-[#ff4d1c] hover:text-[#ff6a3d] font-medium"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Stream</span>
@@ -258,7 +261,7 @@ export default function AnalyticsPage() {
               </table>
             </div>
           ) : (
-            <p className="text-xs text-neutral-400">No files uploaded yet.</p>
+            <p className="text-xs text-[#7d7d85]">No files uploaded yet.</p>
           )}
         </div>
       </main>

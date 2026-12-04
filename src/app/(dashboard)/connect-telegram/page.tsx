@@ -289,23 +289,24 @@ export default function ConnectTelegramPage() {
 
       <main className="p-6 md:p-8 max-w-4xl mx-auto w-full space-y-8">
         {/* 3D Conduit Visualizer Header */}
-        <div className="p-6 rounded-3xl glass-panel border border-neutral-800 relative overflow-hidden">
+        <div className="p-6 rounded-[14px] glass-panel relative overflow-hidden">
           <div className="flex items-start gap-4 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#1b1b1f] border border-[#222226] text-[#ff4d1c] flex items-center justify-center shrink-0">
               <Send className="w-5 h-5" />
             </div>
             <div className="space-y-1 flex-1">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-white">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base font-medium tracking-[-0.02em] text-[#f2f0ee]">
                   Personal Saved Messages Integration
                 </h2>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-300 border border-neutral-700">
-                  MTProto Layer
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-[5px] bg-[#17171a] text-[#cfcfd4] border border-[#222226]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
+                  <span>MTPROTO LAYER</span>
                 </span>
               </div>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <p className="text-xs text-[#7d7d85] leading-relaxed">
                 StorageVault connects to your personal Telegram account using official MTProto protocols.
-                Every file you upload is dispatched directly to your <strong>Saved Messages</strong> chat.
+                Every file you upload is dispatched directly to your <strong className="text-[#f2f0ee]">Saved Messages</strong> chat.
                 Your session string is sealed at rest using AES-256-GCM.
               </p>
             </div>
@@ -316,33 +317,33 @@ export default function ConnectTelegramPage() {
 
         {/* Status Feedback Alerts */}
         {error && (
-          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200">
-            <AlertCircle className="w-4 h-4 shrink-0 text-white" />
+          <div className="p-3.5 rounded-xl bg-[#121214] border border-[#7a2a15] flex items-center gap-2.5 text-xs text-[#f2f0ee]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
             <span className="flex-1">{error}</span>
             <button
               type="button"
               onClick={() => fetchStatus()}
-              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-[#1b1b1f] border border-[#222226] text-xs font-medium text-[#f2f0ee] hover:bg-[#2a2a30] transition"
             >
               Try again
             </button>
           </div>
         )}
         {successMsg && (
-          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+          <div className="p-3.5 rounded-xl bg-[#121214] border border-[#222226] flex items-center gap-2.5 text-xs text-[#f2f0ee]">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
             <span>{successMsg}</span>
           </div>
         )}
 
         {/* Main Connection Flow Card */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-neutral-800 shadow-2xl">
+        <div className="glass-panel rounded-[14px] p-6 sm:p-8 shadow-2xl">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 text-white animate-spin mb-3" />
-              <p className="text-xs text-neutral-400">Verifying Telegram MTProto session...</p>
+              <Loader2 className="w-8 h-8 text-[#ff4d1c] animate-spin mb-3" />
+              <p className="text-xs text-[#7d7d85]">Verifying Telegram MTProto session...</p>
               {slowHint && (
-                <p className="text-xs text-neutral-500 mt-2">
+                <p className="text-xs text-[#7d7d85] mt-2 font-mono">
                   Still checking — this is taking longer than usual...
                 </p>
               )}
@@ -350,17 +351,17 @@ export default function ConnectTelegramPage() {
           ) : step === "connected" ? (
             /* Connected State */
             <div className="space-y-6">
-              <div className="flex items-center justify-between pb-6 border-b border-neutral-800">
+              <div className="flex items-center justify-between pb-6 border-b border-[#222226] gap-3 flex-wrap">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-neutral-800 border border-neutral-700 text-white flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#ff4d1c]/15 border border-[#7a2a15] text-[#ff4d1c] flex items-center justify-center">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
                       Telegram Connected
-                      <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                      <span className="w-2 h-2 rounded-full bg-[#ff4d1c] animate-pulse" />
                     </h3>
-                    <p className="text-xs text-neutral-400">
+                    <p className="text-xs text-[#7d7d85]">
                       Files are securely routed to your personal Saved Messages
                     </p>
                   </div>
@@ -369,40 +370,40 @@ export default function ConnectTelegramPage() {
                 <button
                   onClick={handleDisconnect}
                   disabled={submitting}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-neutral-300 bg-neutral-900 border border-neutral-700 hover:bg-neutral-800 transition"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium text-[#cfcfd4] bg-[#1b1b1f] border border-[#222226] hover:border-[#ff4d1c] hover:text-[#f2f0ee] transition"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3.5 h-3.5 text-[#ff4d1c]" />
                   <span>Disconnect</span>
                 </button>
               </div>
 
               {/* Active Account Info Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-mono">
-                <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                  <span className="text-[10px] text-neutral-400 uppercase font-semibold block mb-1">
+                <div className="p-4 rounded-[12px] bg-[#0e0e10] border border-[#222226]">
+                  <span className="text-[10px] text-[#7d7d85] uppercase font-medium block mb-1 tracking-[0.06em]">
                     Telegram User
                   </span>
-                  <span className="text-white font-medium">
+                  <span className="text-[#f2f0ee] font-medium">
                     {status.firstName || "StorageVault User"} (
                     {status.username ? `@${status.username}` : "No username"}
                     )
                   </span>
                 </div>
 
-                <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                  <span className="text-[10px] text-neutral-400 uppercase font-semibold block mb-1">
+                <div className="p-4 rounded-[12px] bg-[#0e0e10] border border-[#222226]">
+                  <span className="text-[10px] text-[#7d7d85] uppercase font-medium block mb-1 tracking-[0.06em]">
                     Phone Number
                   </span>
-                  <span className="text-white font-mono">
+                  <span className="text-[#f2f0ee] font-mono">
                     {status.phoneNumber || "Masked"}
                   </span>
                 </div>
 
-                <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800">
-                  <span className="text-[10px] text-neutral-400 uppercase font-semibold block mb-1">
+                <div className="p-4 rounded-[12px] bg-[#0e0e10] border border-[#222226]">
+                  <span className="text-[10px] text-[#7d7d85] uppercase font-medium block mb-1 tracking-[0.06em]">
                     Connected Since
                   </span>
-                  <span className="text-white font-medium">
+                  <span className="text-[#f2f0ee] font-medium">
                     {status.connectedAt
                       ? new Date(status.connectedAt).toLocaleDateString()
                       : "Active"}
@@ -410,8 +411,8 @@ export default function ConnectTelegramPage() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center gap-3 text-xs text-neutral-300">
-                <ShieldCheck className="w-5 h-5 text-white shrink-0" />
+              <div className="p-4 rounded-[12px] bg-[#0e0e10] border border-[#222226] flex items-center gap-3 text-xs text-[#cfcfd4]">
+                <ShieldCheck className="w-5 h-5 text-[#ff4d1c] shrink-0" />
                 <span>
                   Your MTProto StringSession is sealed at rest using AES-256-GCM.
                   Your credentials are never logged or shared across users.
@@ -422,17 +423,17 @@ export default function ConnectTelegramPage() {
             /* Step 1: Phone Number */
             <div className="max-w-md mx-auto space-y-6">
               <div className="text-center">
-                <h3 className="text-base font-bold text-white mb-1">
+                <h3 className="text-lg font-medium tracking-[-0.03em] text-[#f2f0ee] mb-1">
                   Step 1: Enter your Telegram Phone Number
                 </h3>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-[#7d7d85]">
                   Telegram will send an official confirmation code to your Telegram app.
                 </p>
               </div>
 
               <form onSubmit={handleSendCode} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                     Phone Number
                   </label>
                   <div className="flex gap-2">
@@ -446,27 +447,27 @@ export default function ConnectTelegramPage() {
                         }}
                         aria-haspopup="listbox"
                         aria-expanded={countryPickerOpen}
-                        className="flex items-center gap-1.5 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-xs text-white font-semibold hover:border-neutral-600 focus:outline-none focus:border-neutral-500 transition min-h-[42px]"
+                        className="flex items-center gap-1.5 bg-[#0e0e10] border border-[#222226] rounded-xl px-3 py-2.5 text-xs text-[#f2f0ee] font-medium hover:border-[#34343b] focus:outline-none focus:border-[#ff4d1c] transition min-h-[42px]"
                       >
-                        <span className="font-mono">+{country.dial}</span>
-                        <span className="text-neutral-500 text-[10px]">{country.iso}</span>
+                        <span className="font-mono text-[#ff4d1c]">+{country.dial}</span>
+                        <span className="text-[#7d7d85] text-[10px] font-mono">{country.iso}</span>
                         <ChevronDown
-                          className={`w-3.5 h-3.5 text-neutral-500 transition-transform ${
+                          className={`w-3.5 h-3.5 text-[#7d7d85] transition-transform ${
                             countryPickerOpen ? "rotate-180" : ""
                           }`}
                         />
                       </button>
                       {countryPickerOpen && (
-                        <div className="absolute left-0 top-full mt-2 w-72 max-w-[80vw] rounded-xl border border-neutral-700 bg-neutral-900 shadow-2xl z-40 overflow-hidden">
-                          <div className="relative border-b border-neutral-800">
-                            <Search className="w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <div className="absolute left-0 top-full mt-2 w-72 max-w-[80vw] rounded-[12px] border border-[#222226] bg-[#121214] shadow-2xl z-40 overflow-hidden">
+                          <div className="relative border-b border-[#222226]">
+                            <Search className="w-4 h-4 text-[#7d7d85] absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                               type="text"
                               autoFocus
                               placeholder="Search country or code…"
                               value={countrySearch}
                               onChange={(e) => setCountrySearch(e.target.value)}
-                              className="w-full bg-neutral-900 pl-9 pr-3 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none"
+                              className="w-full bg-[#0e0e10] pl-9 pr-3 py-2.5 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none"
                             />
                           </div>
                           <ul
@@ -491,14 +492,14 @@ export default function ConnectTelegramPage() {
                                     setCountry(c);
                                     setCountryPickerOpen(false);
                                   }}
-                                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left hover:bg-neutral-800 transition ${
+                                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-xs text-left hover:bg-[#1b1b1f] transition ${
                                     c.iso === country.iso && c.dial === country.dial
-                                      ? "text-white font-semibold bg-neutral-800"
-                                      : "text-neutral-300"
+                                      ? "text-[#f2f0ee] font-medium bg-[#1b1b1f]"
+                                      : "text-[#cfcfd4]"
                                   }`}
                                 >
                                   <span className="truncate">{c.name}</span>
-                                  <span className="font-mono text-neutral-400 shrink-0">
+                                  <span className="font-mono text-[#ff4d1c] shrink-0">
                                     +{c.dial}
                                   </span>
                                 </button>
@@ -513,7 +514,7 @@ export default function ConnectTelegramPage() {
                                 c.iso.toLowerCase().includes(q)
                               );
                             }).length === 0 && (
-                              <li className="px-3 py-3 text-xs text-neutral-500">
+                              <li className="px-3 py-3 text-xs text-[#7d7d85]">
                                 No country matches “{countrySearch}”.
                               </li>
                             )}
@@ -522,7 +523,7 @@ export default function ConnectTelegramPage() {
                       )}
                     </div>
                     <div className="relative flex-1 min-w-0">
-                      <Phone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Phone className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="tel"
                         required
@@ -530,11 +531,11 @@ export default function ConnectTelegramPage() {
                         placeholder="98765 43210"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
-                        className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                        className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-2.5 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
                       />
                     </div>
                   </div>
-                  <p className="text-xs text-neutral-500 mt-1">
+                  <p className="text-xs text-[#7d7d85] mt-1.5">
                     Pick your country code, then enter your number — it will be
                     sent as +{country.dial} {phoneNumber.trim() || "…"}.
                   </p>
@@ -543,10 +544,10 @@ export default function ConnectTelegramPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold py-3.5 rounded-xl shadow-lg transition text-sm min-h-[48px] disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium py-3.5 rounded-full transition text-sm min-h-[48px]"
                 >
                   {submitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin text-black" />
+                    <Loader2 className="w-4 h-4 animate-spin text-white" />
                   ) : (
                     <span>Send Verification Code</span>
                   )}
@@ -557,14 +558,14 @@ export default function ConnectTelegramPage() {
             /* Step 2: Verification Code */
             <div className="max-w-md mx-auto space-y-6">
               <div className="text-center">
-                <h3 className="text-base font-bold text-white mb-1">
+                <h3 className="text-lg font-medium tracking-[-0.03em] text-[#f2f0ee] mb-1">
                   Step 2: Enter Telegram Confirmation Code
                 </h3>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-[#7d7d85]">
                   Check your Telegram app for the official login code.
                 </p>
                 {status.connected && (
-                  <p className="text-xs text-neutral-300 mt-2 p-2.5 rounded-lg bg-neutral-900 border border-neutral-800">
+                  <p className="text-xs text-[#cfcfd4] mt-2 p-2.5 rounded-lg bg-[#0e0e10] border border-[#222226]">
                     You are already connected
                     {status.username ? ` as @${status.username}` : ""} — entering
                     this code will switch to the new number.
@@ -574,18 +575,18 @@ export default function ConnectTelegramPage() {
 
               <form onSubmit={handleVerifyCode} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                     Confirmation Code
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       required
                       placeholder="e.g. 12345"
                       value={phoneCode}
                       onChange={(e) => setPhoneCode(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 tracking-widest text-center font-mono font-bold"
+                      className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-3 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] tracking-widest text-center font-mono font-bold transition"
                     />
                   </div>
                 </div>
@@ -594,17 +595,17 @@ export default function ConnectTelegramPage() {
                   <button
                     type="button"
                     onClick={() => setStep("phone")}
-                    className="w-1/3 py-2.5 rounded-xl border border-neutral-800 text-xs font-medium text-neutral-300 hover:bg-neutral-800 transition"
+                    className="w-1/3 py-3 rounded-full bg-[#1b1b1f] hover:bg-[#2a2a30] border border-[#222226] text-xs font-medium text-[#cfcfd4] transition"
                   >
                     Back
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold py-3 rounded-xl shadow-lg transition text-xs min-h-[48px] disabled:opacity-50"
+                    className="flex-1 flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium py-3 rounded-full transition text-xs min-h-[48px]"
                   >
                     {submitting ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-black" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
                     ) : (
                       <span>Verify & Connect</span>
                     )}
@@ -616,28 +617,28 @@ export default function ConnectTelegramPage() {
             /* Step 3: Two-step password (2FA) */
             <div className="max-w-md mx-auto space-y-6">
               <div className="text-center">
-                <h3 className="text-base font-bold text-white mb-1">
+                <h3 className="text-lg font-medium tracking-[-0.03em] text-[#f2f0ee] mb-1">
                   Step 3: Two-Step Verification
                 </h3>
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-[#7d7d85]">
                   Your Telegram account has 2FA enabled. Enter your Telegram cloud password.
                 </p>
               </div>
 
               <form onSubmit={handleVerify2FA} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                  <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                     Telegram Cloud Password
                   </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="password"
                       required
                       placeholder="••••••••"
                       value={cloudPassword}
                       onChange={(e) => setCloudPassword(e.target.value)}
-                      className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                      className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-3 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
                     />
                   </div>
                 </div>
@@ -646,17 +647,17 @@ export default function ConnectTelegramPage() {
                   <button
                     type="button"
                     onClick={() => setStep("code")}
-                    className="w-1/3 py-2.5 rounded-xl border border-neutral-800 text-xs font-medium text-neutral-300 hover:bg-neutral-800 transition"
+                    className="w-1/3 py-3 rounded-full bg-[#1b1b1f] hover:bg-[#2a2a30] border border-[#222226] text-xs font-medium text-[#cfcfd4] transition"
                   >
                     Back
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex-1 flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold py-3 rounded-xl shadow-lg transition text-xs min-h-[48px] disabled:opacity-50"
+                    className="flex-1 flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium py-3 rounded-full transition text-xs min-h-[48px]"
                   >
                     {submitting ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-black" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
                     ) : (
                       <span>Authorize 2FA</span>
                     )}

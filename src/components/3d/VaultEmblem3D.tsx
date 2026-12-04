@@ -60,7 +60,7 @@ export default function VaultEmblem3D({
       // Outer Ring
       ctx.beginPath();
       ctx.arc(center, center, outerR, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -75,7 +75,7 @@ export default function VaultEmblem3D({
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+        ctx.strokeStyle = i % 2 === 0 ? "#ff4d1c" : "rgba(242, 240, 238, 0.55)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -83,7 +83,7 @@ export default function VaultEmblem3D({
       // Middle Ring (Reverse rotation)
       ctx.beginPath();
       ctx.arc(center, center, outerR * 0.65, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+      ctx.strokeStyle = "rgba(242, 240, 238, 0.35)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -97,14 +97,19 @@ export default function VaultEmblem3D({
         else ctx.lineTo(hx, hy);
       }
       ctx.closePath();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.strokeStyle = "rgba(242, 240, 238, 0.7)";
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Center Solid Core
       ctx.beginPath();
+      ctx.arc(center, center, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 77, 28, 0.2)";
+      ctx.fill();
+
+      ctx.beginPath();
       ctx.arc(center, center, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#ff4d1c";
       ctx.fill();
 
       ctx.restore();

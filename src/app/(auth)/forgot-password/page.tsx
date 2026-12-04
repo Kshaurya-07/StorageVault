@@ -89,56 +89,58 @@ function ForgotPasswordContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-neutral-100 flex items-center justify-center p-4 sm:p-6">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-[#0a0a0b] text-[#f2f0ee] flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[380px] bg-[#ff4d1c]/[0.05] blur-[140px] rounded-full pointer-events-none" />
+      <div className="w-full max-w-md relative z-10">
         {/* Brand with 3D Vault Emblem */}
         <div className="text-center mb-8 flex flex-col items-center">
           <Link href="/" className="inline-flex flex-col items-center gap-1 mb-2 group">
             <VaultEmblem3D size={68} className="mb-2 group-hover:scale-105 transition-transform" />
-            <span className="font-bold text-2xl tracking-tight text-white">
-              Storage<span className="text-neutral-400 font-medium">Vault</span>
+            <span className="font-mono text-xs uppercase tracking-[0.06em] text-[#f2f0ee] flex items-center gap-1.5">
+              <span className="text-[#ff4d1c]" aria-hidden="true">▚</span>
+              <span>StorageVault</span>
             </span>
           </Link>
-          <h2 className="text-base font-bold text-white">
+          <h2 className="text-2xl font-medium tracking-[-0.04em] text-[#f2f0ee] mt-2">
             {token ? "Set New Password" : "Reset Vault Password"}
           </h2>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs text-[#7d7d85] mt-1">
             {token
               ? "Create a strong new password for your account"
               : "Enter your account email to receive reset instructions"}
           </p>
         </div>
 
-        <div className="glass-panel p-8 rounded-3xl border border-neutral-800 shadow-2xl">
+        <div className="glass-panel p-7 sm:p-8 rounded-[14px] shadow-2xl">
           {status && (
             <div
               className={`mb-6 p-3.5 rounded-xl border flex items-center gap-2 text-xs ${
                 status.success
-                  ? "bg-neutral-900 border-neutral-700 text-neutral-200"
-                  : "bg-neutral-900 border-neutral-700 text-neutral-300"
+                  ? "bg-[#0e0e10] border-[#222226] text-[#f2f0ee]"
+                  : "bg-[#0e0e10] border-[#7a2a15] text-[#f2f0ee]"
               }`}
             >
               {status.success ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 text-white" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
               )}
               <span>{status.message}</span>
             </div>
           )}
 
           {devResetUrl && (
-            <div className="mb-6 p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 text-xs text-neutral-300 space-y-2 font-mono">
-              <div className="flex items-center gap-1.5 font-semibold text-white">
-                <KeyRound className="w-3.5 h-3.5" />
+            <div className="mb-6 p-3.5 rounded-xl bg-[#0e0e10] border border-[#222226] text-xs text-[#cfcfd4] space-y-2 font-mono">
+              <div className="flex items-center gap-1.5 font-medium text-[#f2f0ee]">
+                <KeyRound className="w-3.5 h-3.5 text-[#ff4d1c]" />
                 <span>Local Dev Reset Link:</span>
               </div>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[#7d7d85]">
                 Because no SMTP server is configured in dev, click below:
               </p>
               <Link
                 href={devResetUrl}
-                className="inline-block text-white hover:underline text-xs break-all"
+                className="inline-block text-[#ff4d1c] hover:underline text-xs break-all"
               >
                 {devResetUrl}
               </Link>
@@ -149,18 +151,18 @@ function ForgotPasswordContent() {
             /* Request Reset Link Form */
             <form onSubmit={handleRequestReset} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                   Account Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     required
                     placeholder="alex@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 transition"
+                    className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-3 text-sm text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
                   />
                 </div>
               </div>
@@ -168,10 +170,10 @@ function ForgotPasswordContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold py-3.5 rounded-xl shadow-lg transition text-sm min-h-[48px]"
+                className="w-full mt-2 flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium py-3.5 rounded-full transition text-sm min-h-[48px]"
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-black" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                 ) : (
                   <span>Send Reset Link</span>
                 )}
@@ -181,11 +183,11 @@ function ForgotPasswordContent() {
             /* Execute Reset Form */
             <form onSubmit={handleExecuteReset} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                   New Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
@@ -193,17 +195,17 @@ function ForgotPasswordContent() {
                     placeholder="•••••••• (min 8 characters)"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 transition"
+                    className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-3 text-sm text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+                <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                   Confirm New Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#7d7d85] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
                     required
@@ -211,7 +213,7 @@ function ForgotPasswordContent() {
                     placeholder="••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 transition"
+                    className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl pl-10 pr-4 py-3 text-sm text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
                   />
                 </div>
               </div>
@@ -219,10 +221,10 @@ function ForgotPasswordContent() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full mt-2 flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold py-3.5 rounded-xl shadow-lg transition text-sm min-h-[48px]"
+                className="w-full mt-2 flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium py-3.5 rounded-full transition text-sm min-h-[48px]"
               >
                 {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-black" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white" />
                 ) : (
                   <span>Update Password</span>
                 )}
@@ -230,10 +232,10 @@ function ForgotPasswordContent() {
             </form>
           )}
 
-          <div className="mt-6 pt-6 border-t border-neutral-800 text-center">
+          <div className="mt-6 pt-6 border-t border-[#222226] text-center">
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-white transition"
+              className="inline-flex items-center gap-1.5 text-xs text-[#7d7d85] hover:text-[#ff4d1c] transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Sign In</span>
@@ -247,7 +249,7 @@ function ForgotPasswordContent() {
 
 export default function ForgotPasswordPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0a0a0a]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0a0a0b]" />}>
       <ForgotPasswordContent />
     </Suspense>
   );

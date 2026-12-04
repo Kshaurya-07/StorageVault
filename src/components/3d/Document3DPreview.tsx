@@ -103,18 +103,18 @@ export default function Document3DPreview({
         ctx.beginPath();
         ctx.roundRect(x, y, docW, docH, 8);
         const cardGrad = ctx.createLinearGradient(x, y, x + docW, y + docH);
-        cardGrad.addColorStop(0, s === sheets - 1 ? "rgba(40, 40, 40, 0.95)" : "rgba(25, 25, 25, 0.85)");
-        cardGrad.addColorStop(1, "rgba(14, 14, 14, 0.95)");
+        cardGrad.addColorStop(0, s === sheets - 1 ? "rgba(27, 27, 32, 0.96)" : "rgba(18, 18, 20, 0.9)");
+        cardGrad.addColorStop(1, "rgba(12, 12, 14, 0.98)");
         ctx.fillStyle = cardGrad;
         ctx.fill();
-        ctx.strokeStyle = s === sheets - 1 ? "rgba(255, 255, 255, 0.3)" : "rgba(255, 255, 255, 0.1)";
+        ctx.strokeStyle = s === sheets - 1 ? "rgba(255, 77, 28, 0.45)" : "rgba(255, 255, 255, 0.08)";
         ctx.lineWidth = 1;
         ctx.stroke();
 
         // Document Header Pill
         ctx.beginPath();
         ctx.roundRect(x + 12, y + 14, 28, 6, 3);
-        ctx.fillStyle = s === sheets - 1 ? "rgba(255, 255, 255, 0.7)" : "rgba(255, 255, 255, 0.25)";
+        ctx.fillStyle = s === sheets - 1 ? "#ff4d1c" : "rgba(255, 255, 255, 0.2)";
         ctx.fill();
 
         // Skeleton text lines
@@ -131,13 +131,13 @@ export default function Document3DPreview({
         if (s === sheets - 1) {
           ctx.beginPath();
           ctx.roundRect(x + 12, y + docH - 26, docW - 24, 14, 4);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+          ctx.fillStyle = "rgba(255, 77, 28, 0.12)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
+          ctx.strokeStyle = "rgba(255, 77, 28, 0.35)";
           ctx.stroke();
 
-          ctx.font = "700 7px monospace";
-          ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+          ctx.font = "600 7px monospace";
+          ctx.fillStyle = "#ff7a35";
           ctx.fillText("AES-256 GCM", x + 16, y + docH - 17);
         }
       }
@@ -163,7 +163,7 @@ export default function Document3DPreview({
       aria-label="3D Floating Document Visualizer"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         SPATIAL ASSET MATRIX
       </div>
     </div>

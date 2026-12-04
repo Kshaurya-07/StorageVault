@@ -159,13 +159,16 @@ export default function FilesView({
 
       <main className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-6">
         {/* 3D Asset Header Block */}
-        <div className="glass-panel p-5 rounded-3xl border border-neutral-800 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1.5 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-mono">
-              SOVEREIGN CLOUD DIRECTORY
+        <div className="glass-panel p-5 sm:p-6 rounded-[14px] flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-2 text-center md:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#17171a] border border-[#222226] text-[#cfcfd4] text-[11px] font-mono uppercase tracking-[0.06em]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
+              <span>Sovereign Cloud Directory</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{title}</h2>
-            <p className="text-xs text-neutral-400 max-w-md">
+            <h2 className="text-2xl sm:text-3xl font-medium text-[#f2f0ee] tracking-[-0.04em]">
+              {title}
+            </h2>
+            <p className="text-xs text-[#7d7d85] max-w-md leading-relaxed">
               Encrypted files stored in personal Telegram Saved Messages, indexed into isolated metadata partitions.
             </p>
           </div>
@@ -175,19 +178,19 @@ export default function FilesView({
         </div>
 
         {/* Controls Toolbar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 rounded-2xl border border-neutral-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-panel p-4 rounded-[12px]">
           {/* In-page search */}
           <form
             onSubmit={handleSearchSubmit}
             className="relative flex-1 max-w-sm flex items-center"
           >
-            <Search className="w-4 h-4 text-neutral-500 absolute left-3.5" />
+            <Search className="w-4 h-4 text-[#7d7d85] absolute left-3.5" />
             <input
               type="text"
               placeholder={`Search in ${title}...`}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-800 rounded-xl pl-10 pr-10 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500"
+              className="w-full bg-[#0e0e10] border border-[#222226] rounded-full pl-10 pr-10 py-2.5 text-sm text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
             />
             {searchQuery && (
               <button
@@ -196,7 +199,7 @@ export default function FilesView({
                   setSearchQuery("");
                   setTimeout(fetchFiles, 50);
                 }}
-                className="absolute right-1 min-w-[44px] min-h-[44px] flex items-center justify-center text-neutral-400 hover:text-white text-sm"
+                className="absolute right-1 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#7d7d85] hover:text-[#f2f0ee] text-sm"
               >
                 ✕
               </button>
@@ -206,12 +209,12 @@ export default function FilesView({
           {/* Sort & View Mode Switches */}
           <div className="flex items-center gap-3 self-end sm:self-auto font-mono">
             {/* Sort Selector */}
-            <div className="flex items-center gap-1.5 text-xs text-neutral-300">
-              <ArrowUpDown className="w-4 h-4 text-neutral-400" />
+            <div className="flex items-center gap-1.5 text-xs text-[#cfcfd4]">
+              <ArrowUpDown className="w-4 h-4 text-[#7d7d85]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none min-h-[44px]"
+                className="bg-[#0e0e10] border border-[#222226] rounded-xl px-3 py-2 text-xs text-[#f2f0ee] focus:outline-none focus:border-[#ff4d1c] min-h-[40px]"
               >
                 <option value="uploadedAt">Upload Date</option>
                 <option value="size">File Size</option>
@@ -219,7 +222,7 @@ export default function FilesView({
               </select>
               <button
                 onClick={() => setSortOrder(sortOrder === "asc" ? "desc" : "asc")}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-neutral-800 hover:bg-white/5 text-neutral-300 transition text-sm font-bold"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[#222226] bg-[#0e0e10] hover:bg-[#1b1b1f] text-[#cfcfd4] transition text-sm font-medium"
                 title={`Order: ${sortOrder.toUpperCase()}`}
               >
                 {sortOrder === "asc" ? "↑" : "↓"}
@@ -229,20 +232,20 @@ export default function FilesView({
             {/* Refresh */}
             <button
               onClick={fetchFiles}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-neutral-800 hover:bg-white/5 text-neutral-400 hover:text-white transition"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[#222226] bg-[#0e0e10] hover:bg-[#1b1b1f] text-[#7d7d85] hover:text-[#f2f0ee] transition"
               title="Refresh files"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
 
             {/* Grid / List View Toggle */}
-            <div className="flex items-center bg-neutral-900 p-1 rounded-xl border border-neutral-800">
+            <div className="flex items-center bg-[#0e0e10] p-1 rounded-xl border border-[#222226]">
               <button
                 onClick={() => setViewMode("grid")}
-                className={`min-w-[44px] min-h-[40px] flex items-center justify-center rounded-lg transition ${
+                className={`min-w-[40px] min-h-[36px] flex items-center justify-center rounded-lg transition ${
                   viewMode === "grid"
-                    ? "bg-white text-black font-semibold shadow"
-                    : "text-neutral-400 hover:text-white"
+                    ? "bg-[#ff4d1c] text-white font-medium shadow"
+                    : "text-[#7d7d85] hover:text-[#f2f0ee]"
                 }`}
                 title="Grid view"
                 aria-pressed={viewMode === "grid"}
@@ -251,10 +254,10 @@ export default function FilesView({
               </button>
               <button
                 onClick={() => setViewMode("list")}
-                className={`min-w-[44px] min-h-[40px] flex items-center justify-center rounded-lg transition ${
+                className={`min-w-[40px] min-h-[36px] flex items-center justify-center rounded-lg transition ${
                   viewMode === "list"
-                    ? "bg-white text-black font-semibold shadow"
-                    : "text-neutral-400 hover:text-white"
+                    ? "bg-[#ff4d1c] text-white font-medium shadow"
+                    : "text-[#7d7d85] hover:text-[#f2f0ee]"
                 }`}
                 title="List view"
                 aria-pressed={viewMode === "list"}
@@ -267,12 +270,12 @@ export default function FilesView({
 
         {/* File Content Area */}
         {loadError && !loading && (
-          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200 mb-4">
+          <div className="p-3.5 rounded-xl bg-[#121214] border border-[#7a2a15] flex items-center gap-2.5 text-xs text-[#f2f0ee] mb-4">
             <span className="flex-1">{loadError}</span>
             <button
               type="button"
               onClick={() => fetchFiles()}
-              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-[#1b1b1f] border border-[#222226] text-xs font-medium text-[#f2f0ee] hover:bg-[#2a2a30] transition"
             >
               Try again
             </button>
@@ -307,11 +310,11 @@ export default function FilesView({
             ))}
           </div>
         ) : (
-          <div className="glass-panel rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+          <div className="glass-panel rounded-[12px] overflow-hidden shadow-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 bg-neutral-900/60 text-xs font-semibold text-neutral-400 uppercase tracking-wider">
+                  <tr className="border-b border-[#222226] bg-[#0e0e10] font-mono text-[11px] font-medium text-[#7d7d85] uppercase tracking-[0.06em]">
                     <th className="py-3 px-4">Name</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Size</th>

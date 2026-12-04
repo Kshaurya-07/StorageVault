@@ -9,28 +9,38 @@ const config: Config = {
   darkMode: "class",
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "JetBrains Mono", "ui-monospace", "Menlo", "monospace"],
+        serif: ["var(--font-serif)", "Instrument Serif", "Georgia", "serif"],
+      },
       colors: {
         background: "var(--background)",
         foreground: "var(--foreground)",
-        // Monochrome Brand tokens (strictly white/grayscale — ZERO blue)
+        accent: {
+          DEFAULT: "#ff4d1c",
+          hover: "#ff6a3d",
+          dim: "#7a2a15",
+        },
+        // Monochrome + Warm Carbon Brand tokens
         brand: {
           50: "#fafafa",
-          100: "#f5f5f5",
+          100: "#f2f0ee",
           200: "#e5e5e5",
-          300: "#d4d4d4",
-          400: "#a3a3a3",
-          500: "#ffffff",
-          600: "#e5e5e5",
-          700: "#737373",
+          300: "#cfcfd4",
+          400: "#7d7d85",
+          500: "#ff4d1c",
+          600: "#ff6a3d",
+          700: "#7a2a15",
         },
-        // Monochrome Ink surfaces (pure black -> dark charcoal)
+        // Carbon Ink surfaces
         ink: {
-          950: "#000000",
-          900: "#0a0a0a",
-          850: "#111111",
-          800: "#171717",
-          750: "#1f1f1f",
-          700: "#262626",
+          950: "#0a0a0b",
+          900: "#0e0e10",
+          850: "#121214",
+          800: "#17171a",
+          750: "#1b1b1f",
+          700: "#222226",
         },
         // Monochrome semantic file-category tokens
         cat: {

@@ -56,7 +56,7 @@ export default function FileListRow({
   const badgeColors = getCategoryBadgeColor(file.category);
 
   return (
-    <tr className="border-b border-neutral-800/80 hover:bg-neutral-900/60 transition group text-xs">
+    <tr className="border-b border-[#222226] hover:bg-[#17171a] transition group text-xs">
       <td className="py-3 px-4">
         <div className="flex items-center gap-3">
           <div className={`p-2 rounded-lg border shrink-0 ${getCategoryTileClass(file.category)}`}>
@@ -65,7 +65,7 @@ export default function FileListRow({
           <div className="min-w-0">
             <span
               onClick={() => onPreview(file)}
-              className="font-medium text-white hover:underline cursor-pointer transition block truncate max-w-xs md:max-w-md"
+              className="font-medium text-[#f2f0ee] hover:text-[#ff4d1c] cursor-pointer transition block truncate max-w-xs md:max-w-md"
               title={file.displayFilename}
             >
               {file.displayFilename}
@@ -73,7 +73,7 @@ export default function FileListRow({
             {file.tags && file.tags.length > 0 && (
               <div className="flex gap-1 mt-0.5">
                 {file.tags.map((t, idx) => (
-                  <span key={idx} className="text-[9px] text-neutral-400 font-mono">
+                  <span key={idx} className="text-[9px] text-[#7d7d85] font-mono">
                     #{t}
                   </span>
                 ))}
@@ -85,17 +85,17 @@ export default function FileListRow({
 
       <td className="py-3 px-4">
         <span
-          className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${badgeColors.bg} ${badgeColors.text} ${badgeColors.border} font-mono`}
+          className={`text-[10px] font-medium px-2 py-0.5 rounded-[5px] border ${badgeColors.bg} ${badgeColors.text} ${badgeColors.border} font-mono`}
         >
           {file.category}
         </span>
       </td>
 
-      <td className="py-3 px-4 text-neutral-300 font-mono">
+      <td className="py-3 px-4 text-[#b4b4bb] font-mono">
         {formatBytes(file.fileSizeBytes)}
       </td>
 
-      <td className="py-3 px-4 text-neutral-400 font-mono">
+      <td className="py-3 px-4 text-[#7d7d85] font-mono">
         {new Date(file.uploadedAt).toLocaleDateString()}
       </td>
 
@@ -104,16 +104,16 @@ export default function FileListRow({
           <button
             onClick={() => onToggleFavorite(file.id, file.isFavorite)}
             className={`p-1.5 rounded-lg transition ${
-              file.isFavorite ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+              file.isFavorite ? "text-[#ff4d1c]" : "text-[#7d7d85] hover:text-[#f2f0ee]"
             }`}
             title="Favorite"
           >
-            <Star className={`w-3.5 h-3.5 ${file.isFavorite ? "fill-white" : ""}`} />
+            <Star className={`w-3.5 h-3.5 ${file.isFavorite ? "fill-[#ff4d1c]" : ""}`} />
           </button>
 
           <button
             onClick={() => onPreview(file)}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
+            className="p-1.5 rounded-lg text-[#7d7d85] hover:text-[#f2f0ee] hover:bg-[#1b1b1f] transition"
             title="Preview"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -122,7 +122,7 @@ export default function FileListRow({
           <a
             href={`/api/files/${file.id}/download`}
             download={file.displayFilename}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 transition"
+            className="p-1.5 rounded-lg text-[#7d7d85] hover:text-[#ff4d1c] hover:bg-[#1b1b1f] transition"
             title="Download"
           >
             <Download className="w-3.5 h-3.5" />
@@ -130,7 +130,7 @@ export default function FileListRow({
 
           <button
             onClick={() => onDelete(file.id)}
-            className="p-1.5 rounded-lg text-neutral-500 hover:text-neutral-200 hover:bg-neutral-800 transition"
+            className="p-1.5 rounded-lg text-[#7d7d85] hover:text-[#ff4d1c] hover:bg-[#1b1b1f] transition"
             title="Delete"
           >
             <Trash2 className="w-3.5 h-3.5" />

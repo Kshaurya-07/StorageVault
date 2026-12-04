@@ -173,16 +173,16 @@ export default function DashboardPage() {
       <main className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-8">
         {/* Telegram Connection Alert Banner */}
         {!tgStatus.connected && (
-          <div className="p-5 rounded-2xl bg-neutral-900 border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-5 rounded-[14px] bg-[#121214] border border-[#7a2a15] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="p-2.5 rounded-xl bg-neutral-800 text-white border border-neutral-700 shrink-0">
+              <div className="p-2.5 rounded-xl bg-[#ff4d1c]/15 text-[#ff4d1c] border border-[#7a2a15] shrink-0">
                 <Send className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
                   Connect Your Telegram Saved Messages
                 </h3>
-                <p className="text-xs text-neutral-400 mt-0.5 max-w-xl">
+                <p className="text-xs text-[#7d7d85] mt-0.5 max-w-xl">
                   StorageVault uses your personal Telegram account as your private cloud.
                   Link your account to upload files, stream downloads, and use AI indexing.
                 </p>
@@ -190,7 +190,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/connect-telegram"
-              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-neutral-200 text-black font-bold px-5 py-3 rounded-xl text-xs transition shrink-0 shadow-lg shadow-black/40 min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] text-white font-medium px-5 py-3 rounded-full text-xs transition shrink-0 min-h-[42px]"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Connect Now</span>
@@ -201,18 +201,21 @@ export default function DashboardPage() {
         {/* 3D Spatial Volume & Storage Hero Row */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* 3D Drive Stack Interactive Scene */}
-          <div className="lg:col-span-5 rounded-2xl bg-neutral-900/60 border border-neutral-800 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-[14px] bg-[#121214] border border-[#222226] p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-white">Sovereign Disk Array</h2>
-                <p className="text-xs text-neutral-400">Telegram Saved Messages Mount</p>
+                <h2 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                  Sovereign Disk Array
+                </h2>
+                <p className="text-xs text-[#7d7d85]">Telegram Saved Messages Mount</p>
               </div>
-              <div className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-neutral-300">
-                MTPROTO READY
+              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-0.5 rounded-[5px] bg-[#17171a] border border-[#222226] text-[#cfcfd4]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
+                <span>MTPROTO READY</span>
               </div>
             </div>
             <Storage3DStack usedBytes={analytics?.totalSizeBytes || 0} />
-            <div className="flex items-center justify-between text-xs text-neutral-400 pt-2 border-t border-neutral-800/80 font-mono">
+            <div className="flex items-center justify-between text-xs text-[#7d7d85] pt-2.5 border-t border-[#222226] font-mono">
               <span>Indexed: {analytics?.formattedTotalSize || "0 B"}</span>
               <span>Per-file limit: 50 GB</span>
             </div>
@@ -221,67 +224,67 @@ export default function DashboardPage() {
           {/* Metrics Overview Cards */}
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Card 1: Total Indexed Size */}
-            <div className="glass-card rounded-2xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+            <div className="glass-card rounded-[14px] p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-3">
                 <span>Indexed Vault Storage</span>
-                <HardDrive className="w-4 h-4 text-white" />
+                <HardDrive className="w-4 h-4 text-[#ff4d1c]" />
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-white">
+                <div className="text-3xl font-medium tracking-[-0.04em] text-[#f2f0ee]">
                   {analytics?.formattedTotalSize || "0 Bytes"}
                 </div>
-                <div className="text-xs text-neutral-400 mt-1">
+                <div className="text-xs text-[#7d7d85] mt-1.5">
                   In Personal Saved Messages
                 </div>
               </div>
             </div>
 
             {/* Card 2: Total Indexed Files */}
-            <div className="glass-card rounded-2xl p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+            <div className="glass-card rounded-[14px] p-5 flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-3">
                 <span>Total Indexed Files</span>
-                <FolderOpen className="w-4 h-4 text-white" />
+                <FolderOpen className="w-4 h-4 text-[#ff4d1c]" />
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-white">
+                <div className="text-3xl font-medium tracking-[-0.04em] text-[#f2f0ee]">
                   {analytics?.totalFiles ?? 0}
                 </div>
-                <div className="text-xs text-neutral-400 mt-1">
+                <div className="text-xs text-[#7d7d85] mt-1.5">
                   {analytics?.recentUploadsCount ?? 0} uploaded in past 7 days
                 </div>
               </div>
             </div>
 
             {/* Card 3: AI Assistant */}
-            <Link href="/ai-search" className="glass-card rounded-2xl p-5 group flex flex-col justify-between">
-              <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+            <Link href="/ai-search" className="glass-card rounded-[14px] p-5 group flex flex-col justify-between">
+              <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-3">
                 <span>AI Search Engine</span>
-                <Sparkles className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                <Sparkles className="w-4 h-4 text-[#ff4d1c] group-hover:scale-110 transition-transform" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white group-hover:underline transition">
+                <div className="text-base font-medium tracking-[-0.02em] text-[#f2f0ee] group-hover:text-[#ff4d1c] transition">
                   Natural Language Query
                 </div>
-                <div className="text-xs text-neutral-400 mt-2 flex items-center gap-1 font-mono">
+                <div className="text-xs text-[#7d7d85] mt-2 flex items-center gap-1.5 font-mono">
                   <span>&quot;Find PDFs &gt; 50MB&quot;</span>
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-3 h-3 text-[#ff4d1c] group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
             </Link>
 
             {/* Card 4: Telegram Connection Status */}
             {tgStatus.connected ? (
-              <div className="glass-card rounded-2xl p-5 group flex flex-col justify-between">
-                <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+              <div className="glass-card rounded-[14px] p-5 group flex flex-col justify-between">
+                <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-3">
                   <span>Telegram Account</span>
-                  <Send className="w-4 h-4 text-white" />
+                  <Send className="w-4 h-4 text-[#ff4d1c]" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                  <div className="text-base font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#ff4d1c] animate-pulse" />
                     <span>Connected</span>
                   </div>
-                  <div className="text-xs text-neutral-400 mt-2 font-mono">
+                  <div className="text-xs text-[#7d7d85] mt-2 font-mono">
                     {tgStatus.firstName ? `${tgStatus.firstName} ` : ""}
                     {tgStatus.username ? `@${tgStatus.username}` : "Saved Messages"}
                     {tgStatus.phoneNumber ? ` · ${tgStatus.phoneNumber}` : ""}
@@ -290,7 +293,7 @@ export default function DashboardPage() {
                     type="button"
                     onClick={handleDisconnectTelegram}
                     disabled={disconnecting}
-                    className="mt-3 text-xs font-semibold text-neutral-300 hover:text-white underline underline-offset-2 disabled:opacity-50 transition"
+                    className="mt-3 text-xs font-medium text-[#cfcfd4] hover:text-[#ff4d1c] underline underline-offset-2 disabled:opacity-50 transition"
                   >
                     {disconnecting ? "Disconnecting…" : "Disconnect"}
                   </button>
@@ -299,18 +302,18 @@ export default function DashboardPage() {
             ) : (
               <Link
                 href="/connect-telegram"
-                className="glass-card rounded-2xl p-5 group flex flex-col justify-between"
+                className="glass-card rounded-[14px] p-5 group flex flex-col justify-between"
               >
-                <div className="flex items-center justify-between text-neutral-400 text-xs mb-3">
+                <div className="flex items-center justify-between text-[#7d7d85] font-mono text-[11px] uppercase tracking-[0.06em] mb-3">
                   <span>Telegram Account</span>
-                  <Send className="w-4 h-4 text-white group-hover:scale-110 transition-transform" />
+                  <Send className="w-4 h-4 text-[#ff4d1c] group-hover:scale-110 transition-transform" />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-white flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-neutral-600" />
+                  <div className="text-base font-medium tracking-[-0.02em] text-[#f2f0ee] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#3b3b41]" />
                     <span>Not Linked</span>
                   </div>
-                  <div className="text-xs text-neutral-400 mt-2 font-mono">
+                  <div className="text-xs text-[#7d7d85] mt-2 font-mono">
                     Click to link personal account
                   </div>
                 </div>
@@ -333,16 +336,16 @@ export default function DashboardPage() {
               <Link
                 key={cat.href}
                 href={cat.href}
-                className="p-4 rounded-2xl bg-neutral-900/70 border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-850 transition group flex items-center gap-3 min-h-[76px]"
+                className="p-4 rounded-[12px] bg-[#121214] border border-[#222226] hover:border-[#ff4d1c]/50 hover:bg-[#161619] transition group flex items-center gap-3 min-h-[76px]"
               >
-                <span className="w-10 h-10 rounded-xl border border-neutral-800 bg-neutral-900 flex items-center justify-center shrink-0">
-                  <CatIcon className="w-5 h-5 text-neutral-200" />
+                <span className="w-10 h-10 rounded-xl border border-[#222226] bg-[#17171a] flex items-center justify-center shrink-0 group-hover:border-[#7a2a15] transition">
+                  <CatIcon className="w-5 h-5 text-[#cfcfd4] group-hover:text-[#ff4d1c] transition" />
                 </span>
                 <span className="flex flex-col min-w-0">
-                  <span className="text-xs font-semibold text-neutral-300 group-hover:text-white transition truncate">
+                  <span className="text-xs font-medium text-[#7d7d85] group-hover:text-[#f2f0ee] transition truncate">
                     {cat.label}
                   </span>
-                  <span className="text-lg font-extrabold text-white leading-tight">
+                  <span className="text-xl font-medium tracking-[-0.03em] text-[#f2f0ee] leading-tight">
                     {cat.count}
                   </span>
                 </span>
@@ -355,14 +358,16 @@ export default function DashboardPage() {
         <div>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-white">Recent Uploads</h2>
-              <p className="text-xs text-neutral-400">
+              <h2 className="text-base font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                Recent Uploads
+              </h2>
+              <p className="text-xs text-[#7d7d85]">
                 Latest files synced to your personal Saved Messages
               </p>
             </div>
             <Link
               href="/files"
-              className="text-xs font-semibold text-white hover:underline flex items-center gap-1"
+              className="text-xs font-medium text-[#ff4d1c] hover:text-[#ff6a3d] flex items-center gap-1 transition"
             >
               <span>View All Files</span>
               <ArrowRight className="w-3.5 h-3.5" />

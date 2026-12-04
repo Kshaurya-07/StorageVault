@@ -156,7 +156,7 @@ export function WakeUpOverlay({
       role="status"
       aria-live="polite"
       aria-label="StorageVault is waking up"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0a] px-6 text-center transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#0a0a0b] px-6 text-center transition-opacity duration-500 ${
         fadingOut ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
@@ -165,36 +165,37 @@ export function WakeUpOverlay({
         {/* Pulsing ring around the logo */}
         <span
           aria-hidden="true"
-          className="absolute inline-flex h-20 w-20 animate-ping rounded-2xl bg-neutral-100 opacity-10 [animation-duration:2s]"
+          className="absolute inline-flex h-20 w-20 animate-ping rounded-2xl bg-[#ff4d1c] opacity-15 [animation-duration:2s]"
         />
         <span
           aria-hidden="true"
-          className="absolute inline-flex h-20 w-20 animate-pulse rounded-2xl border border-neutral-700"
+          className="absolute inline-flex h-20 w-20 animate-pulse rounded-2xl border border-[#7a2a15]"
         />
-        <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-neutral-800 bg-neutral-900 shadow-[0_0_40px_rgba(255,255,255,0.06)]">
-          <HardDrive className="h-8 w-8 text-neutral-100" strokeWidth={1.5} />
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl border border-[#222226] bg-[#121214] shadow-[0_0_40px_rgba(255,77,28,0.12)]">
+          <HardDrive className="h-8 w-8 text-[#ff4d1c]" strokeWidth={1.5} />
         </span>
       </div>
 
-      <p className="text-lg font-semibold tracking-tight text-neutral-100">
+      <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#cfcfd4]">
+        <span className="text-[#ff4d1c] mr-1.5">▚</span>
         StorageVault
       </p>
 
-      <h1 className="mt-2 text-2xl font-medium text-neutral-100 sm:text-3xl">
+      <h1 className="mt-2 text-2xl font-medium tracking-[-0.04em] text-[#f2f0ee] sm:text-3xl">
         {message ?? "StorageVault is waking up for you"}
       </h1>
 
       {/* Rotating status line — keyed so it cross-fades on change */}
       <p
         key={lineIndex}
-        className="mt-3 min-h-[1.5rem] animate-[wakeup-fade-in_0.4s_ease-out] text-sm text-neutral-400"
+        className="mt-3 min-h-[1.5rem] animate-[wakeup-fade-in_0.4s_ease-out] text-sm text-[#7d7d85]"
       >
         {WAKE_UP_MESSAGES[lineIndex]}
       </p>
 
       {/* Reassuring line, appears after ~15 s */}
       <p
-        className={`mt-1 text-sm text-neutral-500 transition-opacity duration-500 ${
+        className={`mt-1 text-sm text-[#7d7d85] transition-opacity duration-500 ${
           isSlow ? "opacity-100" : "opacity-0"
         }`}
       >
@@ -203,17 +204,17 @@ export function WakeUpOverlay({
 
       {/* Loader: thin indeterminate progress bar + bouncing dots */}
       <div className="mt-8 w-56 max-w-full">
-        <div className="h-1 w-full overflow-hidden rounded-full bg-neutral-800">
-          <div className="h-full w-1/3 animate-[wakeup-bar_1.4s_ease-in-out_infinite] rounded-full bg-neutral-100" />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[#17171a]">
+          <div className="h-full w-1/3 animate-[wakeup-bar_1.4s_ease-in-out_infinite] rounded-full bg-[#ff4d1c]" />
         </div>
         <div className="mt-5 flex items-center justify-center gap-1.5" aria-hidden="true">
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400" />
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#ff4d1c]" />
           <span
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400"
+            className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#7d7d85]"
             style={{ animationDelay: "150ms" }}
           />
           <span
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-neutral-400"
+            className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#7d7d85]"
             style={{ animationDelay: "300ms" }}
           />
         </div>

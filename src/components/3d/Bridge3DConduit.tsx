@@ -109,8 +109,8 @@ export default function Bridge3DConduit({
           centerY
         );
         ctx.strokeStyle = connected
-          ? `rgba(255, 255, 255, ${0.15 + c * 0.08})`
-          : `rgba(255, 255, 255, 0.06)`;
+          ? `rgba(255, 77, 28, ${0.22 + c * 0.12})`
+          : `rgba(255, 255, 255, 0.08)`;
         ctx.lineWidth = 1.2;
         ctx.stroke();
       }
@@ -143,13 +143,13 @@ export default function Bridge3DConduit({
           // Packet particle
           ctx.beginPath();
           ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.fillStyle = "#ff4d1c";
           ctx.fill();
 
           // Particle halo
           ctx.beginPath();
-          ctx.arc(cx, cy, 7, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 77, 28, 0.2)";
           ctx.fill();
         }
       }
@@ -178,14 +178,14 @@ export default function Bridge3DConduit({
         grad.addColorStop(1, "rgba(16, 16, 16, 0.95)");
         ctx.fillStyle = grad;
         ctx.fill();
-        ctx.strokeStyle = connected ? "rgba(255, 255, 255, 0.4)" : "rgba(255, 255, 255, 0.15)";
+        ctx.strokeStyle = connected ? "rgba(255, 77, 28, 0.65)" : "rgba(255, 255, 255, 0.15)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // Inner Core Ring
         ctx.beginPath();
         ctx.arc(x, y, nodeRadius * 0.45, 0, Math.PI * 2);
-        ctx.fillStyle = connected ? "rgba(255, 255, 255, 0.85)" : "rgba(255, 255, 255, 0.25)";
+        ctx.fillStyle = connected ? "#ff4d1c" : "rgba(255, 77, 28, 0.35)";
         ctx.fill();
 
         // Labels
@@ -229,7 +229,7 @@ export default function Bridge3DConduit({
       aria-label="3D Encrypted MTProto Bridge Conduit"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         MTPROTO CONDUIT
       </div>
     </div>

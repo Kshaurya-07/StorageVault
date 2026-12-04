@@ -137,13 +137,16 @@ export default function NodeMesh3D({
 
           if (dist < radius * 0.75) {
             const edgeAlpha = Math.max(
-              0.02,
-              (1 - dist / (radius * 0.75)) * 0.25 * ((p1.z + p2.z) / 2 + 1.2) * 0.5
+              0.03,
+              (1 - dist / (radius * 0.75)) * 0.28 * ((p1.z + p2.z) / 2 + 1.2) * 0.5
             );
+            const warmEdge = p1.z > 0.45 && p2.z > 0.45;
             ctx.beginPath();
             ctx.moveTo(p1.sx, p1.sy);
             ctx.lineTo(p2.sx, p2.sy);
-            ctx.strokeStyle = `rgba(255, 255, 255, ${edgeAlpha})`;
+            ctx.strokeStyle = warmEdge
+              ? `rgba(255, 77, 28, ${edgeAlpha * 1.4})`
+              : `rgba(242, 240, 238, ${edgeAlpha})`;
             ctx.stroke();
           }
         }
@@ -151,18 +154,21 @@ export default function NodeMesh3D({
 
       // Draw Nodes
       for (const p of projected) {
-        const alpha = Math.max(0.15, 0.45 + p.z * 0.35);
+        const alpha = Math.max(0.18, 0.45 + p.z * 0.35);
         const nodeSize = Math.max(1.5, 2.2 + p.z * 1.0);
+        const isHot = p.z > 0.45;
 
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.fillStyle = isHot
+          ? `rgba(255, 77, 28, ${Math.min(1, alpha + 0.15)})`
+          : `rgba(242, 240, 238, ${alpha})`;
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, nodeSize, 0, Math.PI * 2);
         ctx.fill();
 
-        if (p.z > 0.6) {
-          ctx.fillStyle = `rgba(255, 255, 255, 0.15)`;
+        if (p.z > 0.55) {
+          ctx.fillStyle = "rgba(255, 77, 28, 0.2)";
           ctx.beginPath();
-          ctx.arc(p.sx, p.sy, nodeSize * 2.5, 0, Math.PI * 2);
+          ctx.arc(p.sx, p.sy, nodeSize * 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -188,7 +194,7 @@ export default function NodeMesh3D({
       aria-label="3D Neural Vector Discovery Orb"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         NEURAL VECTOR MESH
       </div>
     </div>

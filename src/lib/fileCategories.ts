@@ -104,19 +104,28 @@ export function getCategoryBadgeColor(category: FileCategory): {
   text: string;
   border: string;
 } {
+  if (category === "AUDIO") {
+    return {
+      bg: "bg-[#ff4d1c]/15",
+      text: "text-[#ff7a35]",
+      border: "border-[#7a2a15]",
+    };
+  }
   return {
-    bg: "bg-neutral-900",
-    text: "text-neutral-200",
-    border: "border-neutral-800",
+    bg: "bg-[#17171a]",
+    text: "text-[#b4b4bb]",
+    border: "border-[#2c2c32]",
   };
 }
 
 /** Tailwind text-color class for a category's icon, from the theme palette. */
 export function getCategoryIconClass(category: FileCategory): string {
-  return "text-neutral-200";
+  return category === "AUDIO" ? "text-[#ff4d1c]" : "text-[#f2f0ee]";
 }
 
 /** Soft tinted tile classes behind a category icon. */
 export function getCategoryTileClass(category: FileCategory): string {
-  return "bg-neutral-900 border-neutral-800";
+  return category === "AUDIO"
+    ? "bg-[#ff4d1c]/10 border-[#7a2a15]"
+    : "bg-[#17171a] border-[#222226]";
 }

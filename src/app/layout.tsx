@@ -48,7 +48,7 @@ export default function RootLayout({
       lang="en"
       className={`dark ${inter.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
     >
-      <body className="min-h-screen bg-[#0a0a0a] text-neutral-100 antialiased">
+      <body className="min-h-screen bg-[#0a0a0b] text-[#f2f0ee] antialiased">
         {/* Cold-start UX: shows "StorageVault is waking up for you" only
             when the server is slow to answer (Render free-plan cold start),
             and re-appears if a later API call is slow. Never gets stuck. */}

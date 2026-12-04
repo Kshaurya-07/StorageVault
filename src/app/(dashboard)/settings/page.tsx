@@ -161,33 +161,33 @@ export default function SettingsPage() {
       <main className="p-6 md:p-8 max-w-4xl mx-auto w-full space-y-8">
         {msg && (
           <div
-            className={`p-4 rounded-2xl border flex items-center gap-2.5 text-xs ${
+            className={`p-4 rounded-[12px] border flex items-center gap-2.5 text-xs ${
               msg.type === "success"
-                ? "bg-neutral-900 border-neutral-700 text-neutral-200"
-                : "bg-neutral-900 border-neutral-700 text-neutral-300"
+                ? "bg-[#121214] border-[#222226] text-[#f2f0ee]"
+                : "bg-[#121214] border-[#7a2a15] text-[#f2f0ee]"
             }`}
           >
             {msg.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-white" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
             ) : (
-              <AlertTriangle className="w-4 h-4 shrink-0 text-white" />
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
             )}
             <span>{msg.text}</span>
           </div>
         )}
 
         {/* 3D Security Posture Card */}
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-neutral-800 shadow-xl">
+        <div className="glass-panel rounded-[14px] p-6 sm:p-8 shadow-xl">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-8 space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-neutral-800 text-neutral-300 text-xs font-semibold">
-                <Shield className="w-3.5 h-3.5 text-neutral-400" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#17171a] border border-[#222226] text-[#cfcfd4] text-[11px] font-mono uppercase tracking-[0.06em]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
                 <span>Cryptographic Key Management</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-medium text-[#f2f0ee] tracking-[-0.04em]">
                 Your Vault, Protected
               </h2>
-              <p className="text-xs text-neutral-400 leading-relaxed">
+              <p className="text-xs text-[#7d7d85] leading-relaxed">
                 Your StorageVault session and file metadata are protected with encrypted storage.
                 Files are streamed directly into your Telegram account without being kept on our servers&apos; disks.
               </p>
@@ -199,46 +199,50 @@ export default function SettingsPage() {
         </div>
 
         {/* Profile Card */}
-        <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4">
+        <div className="glass-panel rounded-[14px] p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#1b1b1f] border border-[#222226] text-[#ff4d1c] flex items-center justify-center">
               <User className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Profile Details</h3>
-              <p className="text-xs text-neutral-400">Your account identity</p>
+              <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                Profile Details
+              </h3>
+              <p className="text-xs text-[#7d7d85]">Your account identity</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 text-xs font-mono">
-            <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800">
-              <span className="text-[10px] text-neutral-500 uppercase font-semibold block mb-1">
+            <div className="p-3.5 rounded-xl bg-[#0e0e10] border border-[#222226]">
+              <span className="text-[10px] text-[#7d7d85] uppercase font-medium block mb-1 tracking-[0.06em]">
                 Full Name
               </span>
-              <span className="text-white font-medium">
+              <span className="text-[#f2f0ee] font-medium">
                 {user?.name || "Not set"}
               </span>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800">
-              <span className="text-[10px] text-neutral-500 uppercase font-semibold block mb-1">
+            <div className="p-3.5 rounded-xl bg-[#0e0e10] border border-[#222226]">
+              <span className="text-[10px] text-[#7d7d85] uppercase font-medium block mb-1 tracking-[0.06em]">
                 Email Address
               </span>
-              <span className="text-white font-medium">{user?.email || "..."}</span>
+              <span className="text-[#f2f0ee] font-medium">{user?.email || "..."}</span>
             </div>
           </div>
         </div>
 
         {/* Telegram Connection Management Card */}
-        <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4">
-          <div className="flex items-center justify-between gap-4">
+        <div className="glass-panel rounded-[14px] p-6 space-y-4">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#1b1b1f] border border-[#222226] text-[#ff4d1c] flex items-center justify-center">
                 <Send className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white">Telegram Cloud Connection</h3>
-                <p className="text-xs text-neutral-400">
+                <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                  Telegram Cloud Connection
+                </h3>
+                <p className="text-xs text-[#7d7d85]">
                   {tgStatus.connected
                     ? `Linked to personal Telegram account (@${tgStatus.username || "Saved Messages"})`
                     : "No Telegram account currently linked"}
@@ -250,19 +254,19 @@ export default function SettingsPage() {
               <button
                 onClick={handleDisconnectTelegram}
                 disabled={disconnecting}
-                className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/60 disabled:opacity-50 text-red-200 border border-red-900/70 text-xs font-semibold transition"
+                className="shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1b1b1f] hover:bg-[#2a2a30] disabled:opacity-50 text-[#f2f0ee] border border-[#7a2a15] text-xs font-medium transition"
               >
                 {disconnecting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#ff4d1c]" />
                 ) : (
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3.5 h-3.5 text-[#ff4d1c]" />
                 )}
                 <span>{disconnecting ? "Disconnecting..." : "Disconnect Telegram"}</span>
               </button>
             ) : (
               <Link
                 href="/connect-telegram"
-                className="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700 text-xs font-semibold transition"
+                className="px-5 py-2.5 rounded-full bg-[#ff4d1c] hover:bg-[#ff6a3d] text-white text-xs font-medium transition"
               >
                 Connect Now
               </Link>
@@ -270,12 +274,12 @@ export default function SettingsPage() {
           </div>
 
           {tgStatus.connected && (
-            <p className="text-xs text-neutral-400 leading-relaxed border-t border-neutral-800 pt-4">
+            <p className="text-xs text-[#7d7d85] leading-relaxed border-t border-[#222226] pt-4">
               Disconnecting revokes your Telegram session on Telegram&apos;s servers and deletes
               the stored session from StorageVault, so the session can no longer be used. Your
               files stay safe in your Telegram Saved Messages — only the link between
               StorageVault and Telegram is removed. You can reconnect anytime from the{" "}
-              <Link href="/connect-telegram" className="text-white underline underline-offset-2">
+              <Link href="/connect-telegram" className="text-[#ff4d1c] underline underline-offset-2">
                 Connect Telegram
               </Link>{" "}
               page.
@@ -284,14 +288,16 @@ export default function SettingsPage() {
         </div>
 
         {/* Change Password Card */}
-        <div className="glass-panel rounded-3xl p-6 border border-neutral-800 space-y-4">
+        <div className="glass-panel rounded-[14px] p-6 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#1b1b1f] border border-[#222226] text-[#ff4d1c] flex items-center justify-center">
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Change Password</h3>
-              <p className="text-xs text-neutral-400">
+              <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                Change Password
+              </h3>
+              <p className="text-xs text-[#7d7d85]">
                 Update your vault authentication password
               </p>
             </div>
@@ -299,7 +305,7 @@ export default function SettingsPage() {
 
           <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md pt-2">
             <div>
-              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+              <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                 Current Password
               </label>
               <input
@@ -307,12 +313,12 @@ export default function SettingsPage() {
                 placeholder="•••••••• (if previously set)"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl px-3.5 py-2.5 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+              <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                 New Password
               </label>
               <input
@@ -322,12 +328,12 @@ export default function SettingsPage() {
                 placeholder="•••••••• (min 8 characters)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl px-3.5 py-2.5 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-300 mb-1.5">
+              <label className="block font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d85] mb-1.5">
                 Confirm New Password
               </label>
               <input
@@ -337,44 +343,46 @@ export default function SettingsPage() {
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-500"
+                className="w-full bg-[#0e0e10] border border-[#222226] rounded-xl px-3.5 py-2.5 text-xs text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none focus:border-[#ff4d1c] transition"
               />
             </div>
 
             <button
               type="submit"
               disabled={updatingPassword}
-              className="bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold text-xs px-5 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-lg min-h-[48px]"
+              className="bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium text-xs px-6 py-3 rounded-full transition flex items-center justify-center gap-2 min-h-[44px]"
             >
-              {updatingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin text-black" />}
+              {updatingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />}
               <span>Update Password</span>
             </button>
           </form>
         </div>
 
         {/* Danger Zone: Account Deletion */}
-        <div className="rounded-3xl p-6 bg-neutral-900/60 border border-neutral-800 space-y-3">
+        <div className="rounded-[14px] p-6 bg-[#121214] border border-[#7a2a15] space-y-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-neutral-800 border border-neutral-700 text-neutral-300 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#ff4d1c]/10 border border-[#7a2a15] text-[#ff4d1c] flex items-center justify-center">
               <Trash2 className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Danger Zone: Delete Account</h3>
-              <p className="text-xs text-neutral-400">
+              <h3 className="text-sm font-medium tracking-[-0.02em] text-[#f2f0ee]">
+                Danger Zone: Delete Account
+              </h3>
+              <p className="text-xs text-[#7d7d85]">
                 Permanently purge your account, database records, and active sessions.
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-            <p className="text-xs text-neutral-400 max-w-lg">
+            <p className="text-xs text-[#7d7d85] max-w-lg">
               Files already existing in your Telegram Saved Messages will remain intact in your
               Telegram app, but all indexed metadata and sessions in StorageVault will be wiped permanently.
             </p>
             <button
               onClick={handleDeleteAccount}
               disabled={deletingAccount}
-              className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 font-semibold text-xs px-5 py-2.5 rounded-xl transition shrink-0"
+              className="bg-[#1b1b1f] hover:bg-[#ff4d1c] text-[#f2f0ee] border border-[#7a2a15] hover:border-[#ff4d1c] font-medium text-xs px-5 py-2.5 rounded-full transition shrink-0"
             >
               {deletingAccount ? "Deleting..." : "Delete Account"}
             </button>

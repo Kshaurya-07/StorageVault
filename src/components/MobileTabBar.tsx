@@ -53,7 +53,7 @@ export default function MobileTabBar() {
   return (
     <nav
       aria-label="Primary"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-neutral-800 bg-[#0a0a0a]/95 backdrop-blur-md safe-area-bottom"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#222226] bg-[#0a0a0b]/95 backdrop-blur-md safe-area-bottom"
     >
       <div className="grid grid-cols-5 h-16">
         {tabs.slice(0, 2).map((tab) => {
@@ -63,14 +63,14 @@ export default function MobileTabBar() {
               key={tab.href}
               href={tab.href}
               className={`flex flex-col items-center justify-center gap-1 min-h-[64px] transition ${
-                tab.active ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+                tab.active ? "text-[#f2f0ee]" : "text-[#7d7d85] hover:text-[#cfcfd4]"
               }`}
               aria-current={tab.active ? "page" : undefined}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className={`w-5 h-5 ${tab.active ? "text-[#ff4d1c]" : ""}`} />
               <span className="text-xs font-medium">{tab.label}</span>
               {tab.active && (
-                <span className="w-1 h-1 rounded-full bg-white" />
+                <span className="w-1 h-1 rounded-full bg-[#ff4d1c]" />
               )}
             </Link>
           );
@@ -81,9 +81,9 @@ export default function MobileTabBar() {
           <button
             onClick={openUpload}
             aria-label="Upload file"
-            className="w-14 h-14 -mt-5 rounded-2xl bg-white hover:bg-neutral-200 active:scale-95 text-black shadow-lg shadow-black/60 flex items-center justify-center transition border border-white/20"
+            className="w-14 h-14 -mt-5 rounded-full bg-[#ff4d1c] hover:bg-[#ff6a3d] active:scale-95 text-white shadow-lg shadow-black/70 flex items-center justify-center transition border border-[#ff7a35]/40"
           >
-            <Upload className="w-6 h-6" strokeWidth={2.5} />
+            <Upload className="w-6 h-6" strokeWidth={2.2} />
           </button>
         </div>
 
@@ -94,14 +94,14 @@ export default function MobileTabBar() {
               key={tab.href}
               href={tab.href}
               className={`flex flex-col items-center justify-center gap-1 min-h-[64px] transition ${
-                tab.active ? "text-white" : "text-neutral-500 hover:text-neutral-300"
+                tab.active ? "text-[#f2f0ee]" : "text-[#7d7d85] hover:text-[#cfcfd4]"
               }`}
               aria-current={tab.active ? "page" : undefined}
             >
-              <Icon className="w-5 h-5" />
+              <Icon className={`w-5 h-5 ${tab.active ? "text-[#ff4d1c]" : ""}`} />
               <span className="text-xs font-medium">{tab.label}</span>
               {tab.active && (
-                <span className="w-1 h-1 rounded-full bg-white" />
+                <span className="w-1 h-1 rounded-full bg-[#ff4d1c]" />
               )}
             </Link>
           );

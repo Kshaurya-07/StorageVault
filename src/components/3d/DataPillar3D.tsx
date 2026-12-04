@@ -108,23 +108,32 @@ export default function DataPillar3D({
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Draw each 3D Column
+      // Draw each 3D Column (peak MEDIA pillar highlighted with landing vermilion-amber)
       pillars.forEach((p, idx) => {
         const offsetIndex = idx - (pillarCount - 1) / 2;
         const cx = centerX + offsetIndex * spacing;
         const wave = Math.sin(t + idx * 0.9) * 4;
         const h = p.baseHeight + wave;
         const topY = baseY - h;
+        const isAccent = idx === 1 || idx === 3;
 
         // Front Face
         ctx.beginPath();
         ctx.rect(cx - colWidth / 2, topY, colWidth, h);
         const frontGrad = ctx.createLinearGradient(0, topY, 0, baseY);
-        frontGrad.addColorStop(0, "rgba(255, 255, 255, 0.22)");
-        frontGrad.addColorStop(1, "rgba(255, 255, 255, 0.04)");
+        if (idx === 1) {
+          frontGrad.addColorStop(0, "rgba(255, 77, 28, 0.85)");
+          frontGrad.addColorStop(1, "rgba(138, 42, 6, 0.35)");
+        } else if (idx === 3) {
+          frontGrad.addColorStop(0, "rgba(197, 64, 13, 0.55)");
+          frontGrad.addColorStop(1, "rgba(64, 26, 8, 0.25)");
+        } else {
+          frontGrad.addColorStop(0, "rgba(43, 43, 49, 0.95)");
+          frontGrad.addColorStop(1, "rgba(18, 18, 22, 0.95)");
+        }
         ctx.fillStyle = frontGrad;
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.strokeStyle = isAccent ? "rgba(255, 122, 53, 0.45)" : "rgba(255, 255, 255, 0.12)";
         ctx.lineWidth = 1;
         ctx.stroke();
 
@@ -136,11 +145,19 @@ export default function DataPillar3D({
         ctx.lineTo(cx + colWidth / 2, baseY);
         ctx.closePath();
         const sideGrad = ctx.createLinearGradient(0, topY, 0, baseY);
-        sideGrad.addColorStop(0, "rgba(255, 255, 255, 0.12)");
-        sideGrad.addColorStop(1, "rgba(255, 255, 255, 0.02)");
+        if (idx === 1) {
+          sideGrad.addColorStop(0, "rgba(197, 64, 13, 0.7)");
+          sideGrad.addColorStop(1, "rgba(64, 26, 8, 0.3)");
+        } else if (idx === 3) {
+          sideGrad.addColorStop(0, "rgba(106, 47, 18, 0.65)");
+          sideGrad.addColorStop(1, "rgba(64, 26, 8, 0.25)");
+        } else {
+          sideGrad.addColorStop(0, "rgba(27, 27, 32, 0.95)");
+          sideGrad.addColorStop(1, "rgba(12, 12, 14, 0.95)");
+        }
         ctx.fillStyle = sideGrad;
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.strokeStyle = isAccent ? "rgba(255, 122, 53, 0.3)" : "rgba(255, 255, 255, 0.08)";
         ctx.stroke();
 
         // Top Isometric Cap
@@ -150,14 +167,19 @@ export default function DataPillar3D({
         ctx.lineTo(cx + colWidth / 2 + colDepth, topY - colDepth * 0.5);
         ctx.lineTo(cx + colWidth / 2, topY);
         ctx.closePath();
-        ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+        ctx.fillStyle =
+          idx === 1
+            ? "#ff7a35"
+            : idx === 3
+              ? "#c5400d"
+              : "#2b2b31";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+        ctx.strokeStyle = isAccent ? "rgba(255, 160, 110, 0.65)" : "rgba(255, 255, 255, 0.22)";
         ctx.stroke();
 
         // Column Label below
-        ctx.font = "600 10px monospace";
-        ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+        ctx.font = "500 10px monospace";
+        ctx.fillStyle = idx === 1 ? "#ff4d1c" : "rgba(125, 125, 133, 0.9)";
         ctx.textAlign = "center";
         ctx.fillText(p.label, cx, baseY + 18);
       });
@@ -183,7 +205,7 @@ export default function DataPillar3D({
       aria-label="3D Isometric Volume Visualizer"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         ISOMETRIC VOLUME MATRIX
       </div>
     </div>

@@ -122,11 +122,11 @@ export default function Shield3DVault({ className = "" }: Shield3DVaultProps) {
         centerX + scale,
         centerY + scale
       );
-      shieldGrad.addColorStop(0, "rgba(35, 35, 35, 0.85)");
-      shieldGrad.addColorStop(1, "rgba(12, 12, 12, 0.95)");
+      shieldGrad.addColorStop(0, "rgba(32, 32, 38, 0.9)");
+      shieldGrad.addColorStop(1, "rgba(12, 12, 14, 0.96)");
       ctx.fillStyle = shieldGrad;
       ctx.fill();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.strokeStyle = "rgba(255, 77, 28, 0.35)";
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
@@ -134,7 +134,7 @@ export default function Shield3DVault({ className = "" }: Shield3DVaultProps) {
       const tumblerRadius = scale * 0.45;
       ctx.beginPath();
       ctx.arc(centerX, centerY - 2, tumblerRadius, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
@@ -149,15 +149,20 @@ export default function Shield3DVault({ className = "" }: Shield3DVaultProps) {
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
-        ctx.strokeStyle = n % 3 === 0 ? "rgba(255, 255, 255, 0.6)" : "rgba(255, 255, 255, 0.2)";
+        ctx.strokeStyle = n % 3 === 0 ? "#ff4d1c" : "rgba(255, 255, 255, 0.2)";
         ctx.lineWidth = n % 3 === 0 ? 1.5 : 0.8;
         ctx.stroke();
       }
 
       // 4. Center Keyhole / Vault Core
       ctx.beginPath();
+      ctx.arc(centerX, centerY - 2, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 77, 28, 0.14)";
+      ctx.fill();
+
+      ctx.beginPath();
       ctx.arc(centerX, centerY - 8, 7, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#ff4d1c";
       ctx.fill();
 
       ctx.beginPath();
@@ -166,7 +171,7 @@ export default function Shield3DVault({ className = "" }: Shield3DVaultProps) {
       ctx.lineTo(centerX + 6, centerY + 14);
       ctx.lineTo(centerX - 6, centerY + 14);
       ctx.closePath();
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#ff4d1c";
       ctx.fill();
 
       // Outer Glow
@@ -196,7 +201,7 @@ export default function Shield3DVault({ className = "" }: Shield3DVaultProps) {
       aria-label="3D Vault Shield and Cryptographic Lock"
     >
       <canvas ref={canvasRef} className="block pointer-events-none" />
-      <div className="absolute top-2 right-3 text-[10px] text-neutral-400 font-mono tracking-wider">
+      <div className="absolute top-2 right-3 text-[10px] text-[#7d7d85] font-mono tracking-[0.06em]">
         CRYPTOGRAPHIC LOCK
       </div>
     </div>

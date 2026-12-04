@@ -121,17 +121,17 @@ function AiSearchContent() {
 
       <main className="p-6 md:p-8 max-w-7xl mx-auto w-full space-y-8">
         {/* Hero Search Box with 3D Neural Discovery Orb */}
-        <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-neutral-800 shadow-2xl relative overflow-hidden">
+        <div className="glass-panel p-6 sm:p-8 rounded-[14px] shadow-2xl relative overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
             <div className="md:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#17171a] border border-[#222226] text-[#cfcfd4] text-[11px] font-mono uppercase tracking-[0.06em]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#ff4d1c]" />
                 <span>Zero-Retention Privacy-Safe AI</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-medium text-[#f2f0ee] tracking-[-0.04em]">
                 Search Your StorageVault in Any Language
               </h2>
-              <p className="text-xs text-neutral-400 leading-relaxed max-w-xl">
+              <p className="text-xs sm:text-sm text-[#7d7d85] leading-relaxed max-w-xl">
                 Query files by topic, temporal references, size range, or file categories —
                 in English, Hindi, Hinglish, Tamil, or any language. The query is
                 translated automatically and your files are found all the same.
@@ -150,15 +150,15 @@ function AiSearchContent() {
               placeholder="e.g. 'Find my Java notes' or 'मेरी Java notes दिखाओ'…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-800 focus:border-neutral-500 rounded-2xl pl-5 pr-32 py-4 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 shadow-xl transition"
+              className="w-full bg-[#0e0e10] border border-[#222226] focus:border-[#ff4d1c] rounded-full pl-5 pr-32 py-4 text-sm text-[#f2f0ee] placeholder-[#7d7d85] focus:outline-none shadow-xl transition"
             />
             <button
               type="submit"
               disabled={loading || !query.trim()}
-              className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-white hover:bg-neutral-200 disabled:opacity-50 text-black font-bold text-xs px-5 py-2.5 rounded-xl transition shadow-lg min-h-[44px]"
+              className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2 bg-[#ff4d1c] hover:bg-[#ff6a3d] disabled:opacity-50 text-white font-medium text-xs px-5 py-2.5 rounded-full transition min-h-[42px]"
             >
               {loading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-black" />
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
               ) : (
                 <>
                   <Sparkles className="w-3.5 h-3.5" />
@@ -170,7 +170,9 @@ function AiSearchContent() {
 
           {/* Prompt pills */}
           <div className="max-w-2xl mx-auto flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-neutral-500 text-xs font-mono">Suggested:</span>
+            <span className="text-[#7d7d85] text-[11px] font-mono uppercase tracking-[0.06em]">
+              Suggested:
+            </span>
             {sampleQueries.map((sample, idx) => (
               <button
                 key={idx}
@@ -179,7 +181,7 @@ function AiSearchContent() {
                   setQuery(sample);
                   handleSearch(sample);
                 }}
-                className="px-3 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-800 transition text-xs min-h-[36px]"
+                className="px-3 py-1.5 rounded-full bg-[#17171a] hover:bg-[#1b1b1f] text-[#cfcfd4] hover:text-[#f2f0ee] border border-[#222226] hover:border-[#ff4d1c] transition text-xs min-h-[34px]"
               >
                 &quot;{sample}&quot;
               </button>
@@ -189,13 +191,13 @@ function AiSearchContent() {
 
         {/* Search error */}
         {searchError && (
-          <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-700 flex items-center gap-2.5 text-xs text-neutral-200">
-            <AlertCircle className="w-4 h-4 shrink-0 text-white" />
+          <div className="p-3.5 rounded-xl bg-[#121214] border border-[#7a2a15] flex items-center gap-2.5 text-xs text-[#f2f0ee]">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
             <span className="flex-1">{searchError}</span>
             <button
               type="button"
               onClick={() => query.trim() && handleSearch(query)}
-              className="shrink-0 px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-white hover:bg-neutral-800 transition"
+              className="shrink-0 px-3 py-1.5 rounded-full bg-[#1b1b1f] border border-[#222226] text-xs font-medium text-[#f2f0ee] hover:bg-[#2a2a30] transition"
             >
               Try again
             </button>
@@ -207,15 +209,15 @@ function AiSearchContent() {
           <div className="space-y-6 animate-fade-in">
             {/* What the query was understood as (multilingual search) */}
             {result.translatedQuery && result.translatedQuery !== result.query && (
-              <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center gap-2.5 text-xs text-neutral-300">
-                <Sparkles className="w-4 h-4 shrink-0 text-white" />
+              <div className="p-3.5 rounded-[12px] bg-[#121214] border border-[#222226] flex items-center gap-2.5 text-xs text-[#cfcfd4]">
+                <Sparkles className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
                 <span>
                   Searching for:{" "}
-                  <span className="font-semibold text-white">
+                  <span className="font-medium text-[#f2f0ee]">
                     “{result.translatedQuery}”
                   </span>
                   {result.detectedLanguage && (
-                    <span className="text-neutral-400">
+                    <span className="text-[#7d7d85]">
                       {" "}
                       (translated from {result.detectedLanguage})
                     </span>
@@ -224,17 +226,17 @@ function AiSearchContent() {
               </div>
             )}
             {/* Explanation & Filter Breakdown Bar */}
-            <div className="p-4 rounded-2xl bg-neutral-900 border border-neutral-800 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 text-neutral-200 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+            <div className="p-4 rounded-[12px] bg-[#121214] border border-[#222226] flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 text-[#f2f0ee] font-medium">
+                <CheckCircle2 className="w-4 h-4 text-[#ff4d1c] shrink-0" />
                 <span>{result.explanation}</span>
               </div>
 
               {/* Suggested Tags */}
               {result.suggestedTags && result.suggestedTags.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs text-neutral-400 flex items-center gap-1 font-mono">
-                    <Tag className="w-3 h-3" /> Related:
+                  <span className="text-xs text-[#7d7d85] flex items-center gap-1 font-mono">
+                    <Tag className="w-3 h-3 text-[#ff4d1c]" /> Related:
                   </span>
                   {result.suggestedTags.map((t, idx) => (
                     <button
@@ -244,7 +246,7 @@ function AiSearchContent() {
                         setQuery(newQ);
                         handleSearch(newQ);
                       }}
-                      className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-neutral-750 text-neutral-200 text-[10px] font-semibold border border-neutral-700 transition"
+                      className="px-2 py-0.5 rounded-[5px] bg-[#1b1b1f] hover:border-[#ff4d1c] text-[#cfcfd4] text-[10px] font-mono border border-[#2c2c32] transition"
                     >
                       #{t}
                     </button>
@@ -280,13 +282,15 @@ function AiSearchContent() {
         {loading && <FileGridSkeleton />}
 
         {/* Privacy Guarantee Footer Card */}
-        <div className="p-4 rounded-2xl bg-neutral-900/60 border border-neutral-800 flex items-center justify-between text-xs text-neutral-400">
-          <div className="flex items-center gap-2 text-neutral-300">
-            <ShieldCheck className="w-4 h-4 text-white" />
-            <span className="font-semibold text-white">Strict AI Privacy Policy:</span>
+        <div className="p-4 rounded-[12px] bg-[#121214] border border-[#222226] flex items-center justify-between text-xs text-[#7d7d85]">
+          <div className="flex items-center gap-2 text-[#cfcfd4]">
+            <ShieldCheck className="w-4 h-4 text-[#ff4d1c]" />
+            <span className="font-medium text-[#f2f0ee]">Strict AI Privacy Policy:</span>
             <span>Zero personal memory persistence. Zero model training. Owner-scoped only.</span>
           </div>
-          <span className="hidden sm:inline font-mono text-xs">StorageVault AI Engine v1.0</span>
+          <span className="hidden sm:inline font-mono text-[11px] text-[#7d7d85]">
+            StorageVault AI Engine v1.0
+          </span>
         </div>
       </main>
 
