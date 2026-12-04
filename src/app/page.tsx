@@ -50,7 +50,7 @@ export default function LandingPage() {
       num: "03",
       title: "Upload your files.",
       tag: "Zero Host Disk",
-      desc: "Send documents, images, video, and archives up to 2GB. Files stream directly through memory buffers to Telegram with zero server disk persistence.",
+      desc: "Send documents, images, video, and archives up to 50GB. Files over 2GB are auto-split into parts and uploaded resumably, with zero server disk persistence.",
       icon: Lock,
     },
     {
@@ -79,7 +79,7 @@ export default function LandingPage() {
   const features = [
     {
       title: "Personal File Storage",
-      desc: "Store documents, photos, media, and code archives in your personal Telegram storage, within Telegram's own limits (2 GB per file).",
+      desc: "Store documents, photos, media, and code archives in your personal Telegram storage, up to 50 GB per file with resumable uploads.",
       icon: HardDrive,
     },
     {
@@ -176,7 +176,7 @@ export default function LandingPage() {
               {/* Trust Indicators */}
               <div className="grid grid-cols-3 gap-4 pt-6 border-t border-neutral-900 text-xs text-neutral-400 font-mono">
                 <div>
-                  <div className="font-bold text-white text-sm">2GB</div>
+                  <div className="font-bold text-white text-sm">50GB</div>
                   <div>Per File Limit</div>
                 </div>
                 <div>

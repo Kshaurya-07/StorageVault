@@ -159,7 +159,7 @@ export default function DashboardPage() {
             <Storage3DStack usedBytes={analytics?.totalSizeBytes || 0} />
             <div className="flex items-center justify-between text-xs text-neutral-400 pt-2 border-t border-neutral-800/80 font-mono">
               <span>Indexed: {analytics?.formattedTotalSize || "0 B"}</span>
-              <span>Per-file limit: 2 GB (Telegram)</span>
+              <span>Per-file limit: 50 GB</span>
             </div>
           </div>
 

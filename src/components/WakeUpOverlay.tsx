@@ -362,21 +362,25 @@ export const useWakeUp = useSlowFetchIndicator;
 /* ================================================================== */
 /*  3. WakeUpGate — initial-load wrapper for the root layout           */
 /*                                                                     */
-/*  Shows the overlay immediately on first paint and hides it once    */
-/*  the server proves it is awake: any HTTP response from             */
-/*  /api/auth/me counts (even a 401 — that still means the server     */
-/*  answered). A fallback timeout hides it regardless, so a            */
-/*  hanging request can never leave the overlay stuck.                */
+/*  Shows the overlay only if the server is slow to answer, and      */
+/*  hides it once the server proves it is awake: any HTTP response   */
+/*  from the probe counts. A fallback timeout hides it regardless,  */
+/*  so a hanging request can never leave the overlay stuck.          */
 /*                                                                     */
-/*  Note: no separate `window load` listener is needed — the auth      */
-/*  probe IS the readiness signal. `window load` only tells us the    */
-/*  static shell arrived, not that the sleeping server is awake.      */
+/*  RACE FIX: the probe and the show-timer share a `settled` flag.   */
+/*  When the probe answers fast (warm server), hide() clears the     */
+/*  show-timer, so it can never fire later and pop the overlay up   */
+/*  on top of an already-loaded page.                                */
+/*                                                                     */
+/*  Note: no separate `window load` listener is needed — the probe   */
+/*  IS the readiness signal. `window load` only tells us the static */
+/*  shell arrived, not that the sleeping server is awake.            */
 /* ================================================================== */
 
 export interface WakeUpGateProps {
   /** Fallback: hide no matter what after this long. Default 60_000 ms. */
   fallbackMs?: number;
-  /** Readiness probe. Default "/api/auth/me". */
+  /** Readiness probe. Default "/api/health" (200, no auth — so public visitors never see a 401 for /api/auth/me in DevTools). */
   checkUrl?: string;
   /**
    * Only show the overlay if the probe hasn't answered after this long.
@@ -388,32 +392,39 @@ export interface WakeUpGateProps {
 
 export function WakeUpGate({
   fallbackMs = 60_000,
-  checkUrl = "/api/auth/me",
+  checkUrl = "/api/health",
   showAfterMs = 1500,
 }: WakeUpGateProps) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    let settled = false;
+    let showTimer: ReturnType<typeof setTimeout> | undefined;
+    let fallback: ReturnType<typeof setTimeout> | undefined;
     const hide = () => {
-      if (!cancelled) setVisible(false);
+      if (cancelled || settled) return;
+      settled = true;
+      if (showTimer) clearTimeout(showTimer);
+      if (fallback) clearTimeout(fallback);
+      setVisible(false);
     };
     // Show only if the server is slow to answer — avoids a flash of the
     // overlay on every warm load.
-    const showTimer = setTimeout(() => {
-      if (!cancelled) setVisible(true);
+    showTimer = setTimeout(() => {
+      if (!cancelled && !settled) setVisible(true);
     }, showAfterMs);
-    // Any response (ok or 401) proves the server is awake; a network
-    // error also hides it — the overlay's own max-duration timer is the
-    // backstop either way.
+    // Any response proves the server is awake; a network error also
+    // hides it — the overlay's own max-duration timer is the backstop
+    // either way.
     fetch(checkUrl, { credentials: "same-origin", cache: "no-store" })
       .then(hide)
       .catch(hide);
-    const fallback = setTimeout(hide, fallbackMs);
+    fallback = setTimeout(hide, fallbackMs);
     return () => {
       cancelled = true;
-      clearTimeout(showTimer);
-      clearTimeout(fallback);
+      if (showTimer) clearTimeout(showTimer);
+      if (fallback) clearTimeout(fallback);
     };
   }, [checkUrl, fallbackMs, showAfterMs]);
 
