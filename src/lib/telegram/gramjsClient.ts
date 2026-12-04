@@ -293,7 +293,11 @@ export class GramJsTelegramService implements ITelegramService {
           file: customFile,
           caption: `StorageVault: ${fileName}`,
           forceDocument: true,
-          workers: 1,
+          // Parallel upload workers: each worker uploads file parts over
+          // its own connection. workers: 1 uploads parts one-by-one
+          // (slow — a 17MB file took minutes); 4 parallel workers
+          // saturates the link and cuts upload time several-fold.
+          workers: 4,
         }),
         uploadTimeoutMs(size),
         "Telegram upload"

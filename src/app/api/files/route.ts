@@ -143,8 +143,11 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   // Route-level timeout: no matter where the upload stalls (parsing, DB,
   // Telegram), the request MUST complete with an error instead of hanging
-  // forever. 90s for small files, scaled for large ones.
-  const ROUTE_TIMEOUT_MS = 90_000;
+  // forever. 15 minutes — matching the client's XHR timeout and the
+  // Telegram upload's own max bound. A fixed 90s was killing real uploads:
+  // a ~18MB file needs browser→server time (user's upload speed) PLUS the
+  // server→Telegram leg, which together routinely exceed 90s.
+  const ROUTE_TIMEOUT_MS = 15 * 60_000;
   let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
   const timeoutPromise = new Promise<never>((_, reject) => {
     timeoutTimer = setTimeout(
