@@ -30,3 +30,38 @@ export function getRedis(): Redis | null {
 export function isRedisConfigured(): boolean {
   return getRedis() !== null;
 }
+
+/**
+ * Small reusable Redis cache helpers (string values, e.g. JSON payloads).
+ *
+ * Both are no-ops when Redis is not configured, and neither ever throws:
+ * a Redis outage must never break the feature using the cache — callers
+ * just proceed as if the cache were empty.
+ */
+
+/** Read a cached string, or null when absent / unconfigured / on error. */
+export async function cacheGet(key: string): Promise<string | null> {
+  const redis = getRedis();
+  if (!redis) return null;
+  try {
+    return await redis.get(key);
+  } catch (err) {
+    console.warn("[redis] cache get failed:", err);
+    return null;
+  }
+}
+
+/** Store a string with a TTL (seconds). Best-effort — never throws. */
+export async function cacheSet(
+  key: string,
+  value: string,
+  ttlSeconds: number
+): Promise<void> {
+  const redis = getRedis();
+  if (!redis) return;
+  try {
+    await redis.set(key, value, { ex: ttlSeconds });
+  } catch (err) {
+    console.warn("[redis] cache set failed:", err);
+  }
+}

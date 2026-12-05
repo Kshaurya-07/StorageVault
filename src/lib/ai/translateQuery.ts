@@ -6,7 +6,13 @@
  * Best-effort by design: English queries skip the API call entirely;
  * if the key is missing or every model attempt fails, the caller falls
  * back to searching the raw query. Translation never blocks search.
+ *
+ * Repeated non-English queries are served from a Redis cache (24h TTL)
+ * so the same question typed again does not pay for another Gemini call.
  */
+
+import { createHash } from "crypto";
+import { cacheGet, cacheSet } from "../redis";
 
 const GEMINI_MODELS = [
   "gemini-3.5-flash-lite",
@@ -15,6 +21,18 @@ const GEMINI_MODELS = [
 ];
 
 const TRANSLATE_TIMEOUT_MS = 8_000;
+
+// Redis cache for Gemini translations: 24 hours. The key is a SHA-256 of
+// the normalized (trimmed + lowercased) query, so "Mere PDF Dikhao" and
+// "mere pdf dikhao" share one entry. Only successful translations are
+// cached; failures are never cached, so a retry can succeed later.
+const TRANSLATION_CACHE_TTL_SECONDS = 86_400;
+const TRANSLATION_CACHE_PREFIX = "storagevault:cache:translate:";
+
+function translationCacheKey(normalizedQuery: string): string {
+  const hash = createHash("sha256").update(normalizedQuery).digest("hex");
+  return `${TRANSLATION_CACHE_PREFIX}${hash}`;
+}
 
 // Common Hinglish (Roman Hindi) words — an ASCII-only query containing
 // these is not English and should still be translated.
@@ -100,13 +118,38 @@ export async function translateSearchQuery(
   const { needsTranslation, language } = looksNonEnglish(trimmed);
   if (!needsTranslation) return null;
 
+  // Repeated non-English queries: serve the cached translation instead of
+  // paying for another Gemini call. The cache never blocks search — a miss
+  // or a corrupt entry just falls through to Gemini as before. Checking
+  // the cache first also means a previously translated query still works
+  // even if the Gemini key is currently unavailable.
+  const cacheKey = translationCacheKey(trimmed.toLowerCase());
+  const cached = await cacheGet(cacheKey);
+  if (cached) {
+    try {
+      const parsed = JSON.parse(cached) as TranslatedQuery;
+      if (
+        typeof parsed?.translated === "string" &&
+        parsed.translated.length > 0 &&
+        typeof parsed?.detectedLanguage === "string"
+      ) {
+        return parsed;
+      }
+    } catch {
+      // Corrupt cache entry — ignore it and translate fresh below.
+    }
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
   for (const model of GEMINI_MODELS) {
     const translated = await geminiTranslate(apiKey, model, trimmed);
     if (translated && translated.toLowerCase() !== trimmed.toLowerCase()) {
-      return { translated, detectedLanguage: language };
+      const result: TranslatedQuery = { translated, detectedLanguage: language };
+      // Best-effort: a cache write failure never affects the result.
+      await cacheSet(cacheKey, JSON.stringify(result), TRANSLATION_CACHE_TTL_SECONDS);
+      return result;
     }
     // If the model returned the query unchanged, it was probably already
     // English after all — stop trying other models.
