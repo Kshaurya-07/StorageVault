@@ -8,13 +8,44 @@ A private cloud drive built on your own Telegram account. Each user connects the
 
 StorageVault gives you a private cloud drive using the Telegram account you already own. Create an account, connect your Telegram, and upload your files — they live in your personal Saved Messages, and only you can see them.
 
+![StorageVault landing page](screenshots/landing.png)
+
+## Screenshots
+
+Step by step, this is what using StorageVault looks like.
+
+### 1. Landing page
+
+![StorageVault landing page](screenshots/landing.png)
+
+### 2. Create an account
+
+![Create your vault — registration page](screenshots/register.png)
+
+### 3. Sign in
+
+![Sign in to your vault — login page](screenshots/login.png)
+
+### 4. Privacy & Security
+
+![Privacy & Security page](screenshots/privacy.png)
+
+> Screenshots of the signed-in pages (dashboard, file explorer, upload, AI search, analytics, settings) are coming — they need a logged-in session to capture.
+
 ## How to Use
 
 1. **Create an account** — Sign up with your email and password.
+
+   ![Create your vault — registration page](screenshots/register.png)
+
 2. **Connect your Telegram** — Open the Telegram connection wizard, enter your phone number, enter the confirmation code sent to your Telegram, and enter your cloud 2FA password if you have one.
 3. **Upload your files** — Drag and drop files or browse to select them. Files up to 2 GB upload directly; larger files up to 50 GB upload in parts and resume if interrupted.
 4. **Find and organize** — Search, filter by type, add tags, or star your favorites.
 5. **Download or preview** — Open any file to preview it or download it back to your device.
+
+Already have an account? Sign in here:
+
+![Sign in to your vault — login page](screenshots/login.png)
 
 ## Features
 
@@ -65,6 +96,8 @@ Search your files in plain language.
 Your queries and file metadata are never used for model training, and search results are always limited to your own files.
 
 ## Privacy & Security
+
+![Privacy & Security page](screenshots/privacy.png)
 
 Your files live in your own Telegram account. Sessions are encrypted, passwords are securely hashed, and one user can never access another user's files.
 
