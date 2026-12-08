@@ -747,8 +747,7 @@ export default function LandingPage() {
               <dl>
                 <dt className={styles.mono}>App</dt>
                 <dd>storagevault-jl2g.onrender.com</dd>
-                <dt className={styles.mono}>Privacy</dt>
-                <dd>Architecture page, public</dd>
+
               </dl>
             </div>
             <div className={styles.ctaBox}>

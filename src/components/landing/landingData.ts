@@ -126,7 +126,7 @@ export const SHOWCASE_ROWS: readonly ShowcaseRowItem[] = [
     tags: ["Security", "Sessions"],
     description:
       "Salted password hashes, secure cookies and queries scoped to your user ID.",
-    ctaLabel: "Read the architecture ↗",
+    ctaLabel: "Read our privacy & security ↗",
     previewTitle: "Yours, and only yours.",
     previewSubtitle: "Per-user isolation",
     serifHeading: true,
@@ -170,7 +170,7 @@ export const STEP_CARDS: readonly StepCardItem[] = [
       "Tags, stars and categories",
       "Preview in the browser",
     ],
-    ctaLabel: "Read how it’s built",
+    ctaLabel: "How we handle your files ↗",
     ctaHref: "/privacy",
   },
 ];
