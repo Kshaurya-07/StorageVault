@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FilesView from "@/components/FilesView";
 
 export const metadata: Metadata = {
-  title: "Audio — StorageVault",
+  title: "Audio",
   description: "Your audio files stored in your Telegram Saved Messages.",
   robots: {
     index: false,

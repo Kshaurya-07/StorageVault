@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Connect Telegram — StorageVault",
+  title: "Connect Telegram",
   description: "Connect your personal Telegram account to use it as your private cloud drive.",
   robots: {
     index: false,

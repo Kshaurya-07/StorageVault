@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Reset Password — StorageVault",
+  title: "Reset Password",
   description: "Reset your StorageVault account password.",
   robots: {
     index: false,

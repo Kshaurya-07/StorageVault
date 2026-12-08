@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dashboard — StorageVault",
+  title: "Dashboard",
   description: "Your storage overview, recent uploads, and Telegram connection status.",
   robots: {
     index: false,

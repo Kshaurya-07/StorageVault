@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FilesView from "@/components/FilesView";
 
 export const metadata: Metadata = {
-  title: "Recent Uploads — StorageVault",
+  title: "Recent Uploads",
   description: "Your most recently uploaded files, stored in your Telegram Saved Messages.",
   robots: {
     index: false,
