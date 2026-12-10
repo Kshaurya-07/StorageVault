@@ -8,9 +8,10 @@ on:
 jobs:
   keep-alive:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Ping StorageVault health endpoint
         run: |
           echo "Pinging https://storagevault-jl2g.onrender.com/api/health ..."
-          curl -fsS --max-time 90 https://storagevault-jl2g.onrender.com/api/health
+          curl -fsS --retry 2 --max-time 90 https://storagevault-jl2g.onrender.com/api/health
           echo "Ping OK"

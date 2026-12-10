@@ -11,13 +11,13 @@ services:
     env: node
     plan: free
     region: oregon
-    buildCommand: npm install --include=dev && npx prisma generate --schema=prisma/schema.prisma && npm run build
+    buildCommand: npm install --include=dev && npx prisma generate --schema=prisma/schema.prisma && NODE_OPTIONS=--max-old-space-size=2048 npm run build
     startCommand: npx prisma migrate deploy --schema=prisma/schema.prisma && npm start
     envVars:
       - key: NODE_ENV
         value: production
       - key: NODE_OPTIONS
-        value: "--max-old-space-size=2048"
+        value: "--max-old-space-size=448"
       - key: DATABASE_URL
         fromDatabase:
           name: vault-ai-db
@@ -26,6 +26,7 @@ services:
         generateValue: true
       - key: ENCRYPTION_KEY
         generateValue: true
+      # Production uses live Telegram; .env.example defaults to "mock" for safe local dev.
       - key: TELEGRAM_MODE
         value: real
       - key: TELEGRAM_API_ID
@@ -40,9 +41,26 @@ services:
         sync: false
       - key: SMTP_PORT
         value: "587"
+      - key: SMTP_SECURE
+        sync: false
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASS
         sync: false
       - key: SMTP_FROM
+        sync: false
+      # Optional: Gemini translation only (src/lib/ai/translateQuery.ts).
+      # Unset = non-English queries are searched as typed.
+      - key: GEMINI_API_KEY
+        sync: false
+      # Optional: Upstash Redis cache / rate limiting (src/lib/redis.ts).
+      # Unset = in-memory fallback.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      # Optional: chunked-upload overrides (defaults 50GB / ./tmp/uploads in code).
+      - key: TEMP_UPLOAD_DIR
+        sync: false
+      - key: MAX_CHUNKED_FILE_SIZE_BYTES
         sync: false
