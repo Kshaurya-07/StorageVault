@@ -93,28 +93,55 @@ export interface ITelegramService {
 
 /**
  * Returns the configured TelegramService implementation.
- * Defaults to MockTelegramService when TELEGRAM_MODE is "mock" or when API credentials are unset.
+ * - TELEGRAM_MODE=real + valid API credentials -> GramJsTelegramService.
+ * - TELEGRAM_MODE=real + missing/placeholder/invalid credentials -> THROWS.
+ *   Falling back to the in-memory mock here used to make the site look
+ *   healthy while nothing reached Telegram; a misconfigured production
+ *   must fail its Telegram operations loudly instead. The throw happens
+ *   inside this factory, which every caller awaits per request (no
+ *   module-scope call exists), so app boot and unrelated routes
+ *   (health, status, auth) are unaffected.
+ * - Anything else (mode "mock", unset, or any other value) -> the
+ *   high-fidelity MockTelegramService, for dev/test.
  */
 export async function getTelegramService(): Promise<ITelegramService> {
   const mode = process.env.TELEGRAM_MODE?.toLowerCase();
   const apiId = process.env.TELEGRAM_API_ID;
   const apiHash = process.env.TELEGRAM_API_HASH;
+  // Strict digits-only check: parseInt("123abc") silently returns 123, so a
+  // malformed ID would pass validation and fail later inside GramJS instead
+  // of producing the clear config error below.
+  const apiIdNumber = apiId && /^\d+$/.test(apiId) ? parseInt(apiId, 10) : NaN;
 
-  if (mode === "real" && apiId && apiHash && apiHash !== "your_telegram_api_hash_here") {
+  if (
+    mode === "real" &&
+    apiId &&
+    apiHash &&
+    apiHash !== "your_telegram_api_hash_here" &&
+    Number.isInteger(apiIdNumber) &&
+    apiIdNumber > 0
+  ) {
     const { GramJsTelegramService } = await import("./gramjsClient");
-    return new GramJsTelegramService(parseInt(apiId, 10), apiHash);
+    return new GramJsTelegramService(apiIdNumber, apiHash);
   }
 
-  // Fallback / default to high-fidelity Mock service.
-  // WARN LOUDLY when the operator asked for "real" but the credentials are
-  // missing/invalid: silently uploading into the mock would look like
-  // success while nothing reaches Telegram. This is a config error, not
-  // a mode — surface it in the logs so it can never hide.
+  // Fail loudly when the operator asked for "real" but the credentials
+  // are missing, placeholder, or not a valid API id: silently uploading
+  // into the mock would look like success while nothing reaches
+  // Telegram. This is a config error, not a mode — surface it in the
+  // logs AND throw, so the Telegram operation fails instead of
+  // pretending to succeed. Callers already await this factory inside
+  // their own try/catch, so the throw becomes their generic error
+  // response (and disconnect/delete keep working: they catch it in an
+  // inner try/catch and continue locally).
   if (mode === "real") {
-    console.warn(
-      "[telegram] TELEGRAM_MODE=real but TELEGRAM_API_ID/HASH are missing or placeholder — falling back to MockTelegramService. Uploads will NOT reach Telegram."
-    );
+    const message =
+      "TELEGRAM_MODE=real but TELEGRAM_API_ID/TELEGRAM_API_HASH are missing, placeholder, or invalid — refusing to fall back to MockTelegramService. Set real Telegram API credentials, or TELEGRAM_MODE=mock for local testing.";
+    console.error(`[telegram] ${message}`);
+    throw new Error(message);
   }
+
+  // Default / mock: high-fidelity Mock service.
   const { MockTelegramService } = await import("./mockTelegramService");
   return MockTelegramService.getInstance();
 }

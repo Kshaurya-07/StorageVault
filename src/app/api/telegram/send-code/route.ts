@@ -84,10 +84,12 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    // NOTE: phoneCodeHash is stored server-side (TelegramConnection row
+    // above) and the client never needs it — verify-code reads it back
+    // from the database. It is deliberately NOT returned here.
     return NextResponse.json({
       success: true,
       message: "Confirmation code sent to your Telegram app.",
-      phoneCodeHash: result.phoneCodeHash,
       isCodeViaApp: result.isCodeViaApp,
       alreadyConnected,
     });

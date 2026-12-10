@@ -5,6 +5,7 @@ import { getTelegramService } from "@/lib/telegram/telegramService";
 import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
 import { decryptData } from "@/lib/crypto";
 import { assembleChunkedDownload } from "@/lib/chunkedUpload";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 /**
  * GET /api/files/[id]/download
@@ -20,6 +21,16 @@ export async function GET(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 60 downloads/10 min per user. Each download is a full
+    // Telegram fetch, so the bucket is tight enough to cap bandwidth
+    // abuse while still allowing rapid re-downloads and previews.
+    const dlLimit = await checkRateLimit(
+      `files:download:user:${session.userId}`,
+      60,
+      10 * 60 * 1000
+    );
+    if (!dlLimit.allowed) return rateLimitedResponse(dlLimit.retryAfterMs);
 
     // 1. Verify file exists and belongs to this user
     const file = await prisma.file.findFirst({
@@ -69,9 +80,19 @@ export async function GET(
     // 3. Decrypt user's personal MTProto session string
     const sessionString = decryptData(conn.encryptedSessionReference!);
 
-    // 4. Download file from user's personal Saved Messages
+    // 4. Download file from user's personal Saved Messages.
+    // Stream, don't buffer: downloadStreamFromSavedMessages returns an
+    // async iterable of ~1MB Buffer chunks (gramjs iterDownload) and
+    // disconnects the MTProto client when the iterator is exhausted or
+    // abandoned, so server RAM stays flat no matter how large the file
+    // is. Awaiting it here also validates the message exists BEFORE any
+    // headers are sent, so a missing message still surfaces as the
+    // generic 500 JSON below instead of a truncated download.
+    // NOTE: the stream carries no size/mime metadata — Content-Length
+    // comes from the File row (fileSizeBytes, non-null BigInt) and the
+    // MIME type from the File row, exactly as the chunked path does.
     const telegramService = await getTelegramService();
-    const result = await telegramService.downloadFromSavedMessages({
+    const fileStream = await telegramService.downloadStreamFromSavedMessages({
       sessionString,
       messageId: file.telegramMessageId,
     });
@@ -86,8 +107,7 @@ export async function GET(
       /^audio\//i,
       /^video\//i,
     ];
-    const servedMime =
-      file.mimeType || result.mimeType || "application/octet-stream";
+    const servedMime = file.mimeType || "application/octet-stream";
     const requestedInline = req.nextUrl.searchParams.get("inline") === "true";
     const isInline =
       requestedInline && INLINE_MIME_ALLOWLIST.some((re) => re.test(servedMime));
@@ -101,12 +121,36 @@ export async function GET(
       "Content-Disposition",
       `${dispositionType}; filename="${safeAscii}"; filename*=UTF-8''${encodedFilename}`
     );
-    headers.set("Content-Length", (result.size || result.buffer.length).toString());
+    headers.set("Content-Length", Number(file.fileSizeBytes).toString());
     headers.set("Cache-Control", "private, no-cache, no-store, must-revalidate");
     // Defense-in-depth: never let the browser sniff this response as HTML/JS.
     headers.set("X-Content-Type-Options", "nosniff");
 
-    return new NextResponse(new Uint8Array(result.buffer), {
+    // Wrap the async iterable in a Web ReadableStream (same enqueue
+    // pattern as assembleChunkedDownload below): bytes flow chunk by
+    // chunk to the browser. Cancelling the download stops the
+    // iteration, which lets the service release its MTProto client
+    // (gramjs disconnects in the generator's finally; the mock has
+    // nothing to release).
+    let cancelled = false;
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          for await (const chunk of fileStream) {
+            if (cancelled) break;
+            controller.enqueue(new Uint8Array(chunk));
+          }
+          if (!cancelled) controller.close();
+        } catch (err) {
+          controller.error(err);
+        }
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+
+    return new NextResponse(stream, {
       status: 200,
       headers,
     });

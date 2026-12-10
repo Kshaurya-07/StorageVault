@@ -5,6 +5,19 @@ import { getTelegramService } from "@/lib/telegram/telegramService";
 import { encryptData } from "@/lib/crypto";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
+/**
+ * Maps raw Telegram/MTProto errors to fixed client-facing strings.
+ * The raw error is written to the server log in the catch below — it
+ * must never reach the client, where codes like PASSWORD_HASH_INVALID
+ * or FLOOD_WAIT_123 would leak Telegram internals.
+ */
+function toClientErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/PASSWORD_HASH_INVALID/.test(message)) return "Invalid 2FA password.";
+  if (/FLOOD_WAIT/.test(message)) return "Too many attempts — try again later";
+  return "Invalid 2FA password.";
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getCurrentUser(req);
@@ -94,7 +107,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Telegram verify-2fa error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: error.message || "Invalid 2FA password." },
+      { error: toClientErrorMessage(error) },
       { status: 400 }
     );
   }

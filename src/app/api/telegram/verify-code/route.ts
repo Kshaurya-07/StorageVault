@@ -5,6 +5,21 @@ import { getTelegramService } from "@/lib/telegram/telegramService";
 import { encryptData } from "@/lib/crypto";
 import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
+/**
+ * Maps raw Telegram/MTProto errors to fixed client-facing strings.
+ * The raw error is written to the server log in the catch below — it
+ * must never reach the client, where codes like PHONE_CODE_INVALID or
+ * FLOOD_WAIT_123 would leak Telegram internals.
+ */
+function toClientErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/PHONE_CODE_INVALID/.test(message)) return "Invalid code";
+  if (/PHONE_CODE_EXPIRED/.test(message))
+    return "This code has expired. Please request a new one.";
+  if (/FLOOD_WAIT/.test(message)) return "Too many attempts — try again later";
+  return "Invalid Telegram verification code";
+}
+
 export async function POST(req: NextRequest) {
   try {
     const session = await getCurrentUser(req);
@@ -112,7 +127,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Telegram verify-code error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: error.message || "Invalid Telegram verification code" },
+      { error: toClientErrorMessage(error) },
       { status: 400 }
     );
   }

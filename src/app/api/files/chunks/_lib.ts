@@ -53,7 +53,14 @@ export async function requireTelegramSessionString(
   }
 }
 
-/** Maps ChunkedUploadError codes to HTTP statuses; everything else is a generic 500. */
+/**
+ * Maps ChunkedUploadError codes to HTTP statuses and FIXED client-facing
+ * messages; everything else is a generic 500. err.message must never be
+ * returned to the client: ChunkedUploadError messages can embed upstream
+ * text (e.g. the multipart parser wraps the raw busboy error), so the
+ * raw message is written to the server log only. Shape ({error, code})
+ * and status codes are unchanged.
+ */
 export function chunkedErrorResponse(err: unknown): NextResponse {
   if (err instanceof ChunkedUploadError) {
     const status =
@@ -64,8 +71,21 @@ export function chunkedErrorResponse(err: unknown): NextResponse {
           : err.code === "CONFLICT"
             ? 409
             : 400;
+    const message =
+      err.code === "NOT_FOUND"
+        ? "Upload session not found."
+        : err.code === "FORBIDDEN"
+          ? "Access denied."
+          : err.code === "CONFLICT"
+            ? "Upload session cannot be completed in its current state."
+            : err.code === "INCOMPLETE"
+              ? "Upload is incomplete — some chunks are still missing."
+              : err.code === "GONE"
+                ? "Telegram account is not connected. Please connect your Telegram account."
+                : "Invalid chunked upload request.";
+    console.error("Chunked upload error:", err instanceof Error ? err.message : "Unknown error");
     return NextResponse.json(
-      { error: err.message, code: err.code },
+      { error: message, code: err.code },
       { status }
     );
   }
