@@ -113,12 +113,46 @@ export async function checkRateLimit(
   }
 }
 
-/** Best-effort client IP for rate-limit keying (respects common proxy headers). */
+/**
+ * Best-effort client IP for rate-limit keying.
+ *
+ * Trust model (Render): Render's edge is Cloudflare. Cloudflare writes the
+ * real client IP into CF-Connecting-IP (and True-Client-IP), overwriting any
+ * client-supplied value, so these headers are unforgeable and are preferred.
+ * Do NOT trust the first X-Forwarded-For entry: it is client-supplied and
+ * can be forged — the old code trusted it, so an attacker could rotate it
+ * for a fresh rate-limit bucket on every request and bypass the per-IP
+ * registration cap (5/hr) entirely, enabling unlimited account creation.
+ * Do NOT take the last X-Forwarded-For entry either: Render's proxy
+ * appends the Cloudflare egress IP last, so the last entry is a Cloudflare
+ * server address shared by many users — keying on it would put unrelated
+ * users in one rate-limit bucket. The last entry is kept only as a late
+ * fallback (it is correct when no CDN sits in front of Render).
+ *
+ * Fallback order: CF-Connecting-IP, True-Client-IP, last X-Forwarded-For
+ * entry, x-real-ip, then "unknown".
+ */
 export function getClientIp(req: NextRequest): string {
+  // Render's edge is Cloudflare: it writes the real client IP into
+  // CF-Connecting-IP (and True-Client-IP), overwriting any client-supplied
+  // value, so these are unforgeable. Do NOT take the last X-Forwarded-For
+  // entry: Render's proxy appends the Cloudflare egress IP last, so the
+  // last entry is a Cloudflare server address shared by many users — keying
+  // on it would put unrelated users in one rate-limit bucket.
+  const cfIp = req.headers.get("cf-connecting-ip");
+  if (cfIp && cfIp.trim()) return cfIp.trim();
+  const trueClientIp = req.headers.get("true-client-ip");
+  if (trueClientIp && trueClientIp.trim()) return trueClientIp.trim();
   const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
+  if (forwarded) {
+    const entries = forwarded
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean);
+    if (entries.length > 0) return entries[entries.length - 1];
+  }
   const realIp = req.headers.get("x-real-ip");
-  if (realIp) return realIp.trim();
+  if (realIp && realIp.trim()) return realIp.trim();
   return "unknown";
 }
 

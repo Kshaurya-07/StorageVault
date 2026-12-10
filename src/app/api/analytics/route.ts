@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { formatBytes } from "@/lib/fileCategories";
 import { FileCategory, StorageAnalyticsData } from "@/lib/types";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,16 @@ export async function GET(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 120 requests/10 min per user. The dashboard refetches
+    // on visit, but each call runs five parallel aggregations, so the
+    // bucket is moderate rather than generous.
+    const analyticsLimit = await checkRateLimit(
+      `analytics:user:${session.userId}`,
+      120,
+      10 * 60 * 1000
+    );
+    if (!analyticsLimit.allowed) return rateLimitedResponse(analyticsLimit.retryAfterMs);
 
     const ownerUserId = session.userId;
     const sevenDaysAgo = new Date();

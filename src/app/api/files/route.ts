@@ -12,6 +12,7 @@ import {
   UploadParseError,
   ParsedUpload,
 } from "@/lib/streamingUpload";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 // Tag limits: prevent DB-write amplification via unbounded tag lists.
 const MAX_TAGS_PER_FILE = 20;
@@ -42,6 +43,16 @@ export async function GET(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 300 list requests/10 min per user. The file list is
+    // refetched on navigation and filter changes, so the bucket is
+    // generous; it only caps abusive polling.
+    const listLimit = await checkRateLimit(
+      `files:list:user:${session.userId}`,
+      300,
+      10 * 60 * 1000
+    );
+    if (!listLimit.allowed) return rateLimitedResponse(listLimit.retryAfterMs);
 
     const { searchParams } = new URL(req.url);
     const category = searchParams.get("category")?.toUpperCase() as
@@ -201,6 +212,17 @@ async function handleUpload(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     console.log(`[upload] auth ok user=${session.userId}`);
+
+    // Rate limit: 60 uploads/hour per user. Each upload is a full
+    // browser→server→Telegram transfer (up to 15 min per request), so
+    // 60/hr — one a minute sustained — is far above any real bulk
+    // session while still capping upload floods.
+    const uploadLimit = await checkRateLimit(
+      `files:upload:user:${session.userId}`,
+      60,
+      60 * 60 * 1000
+    );
+    if (!uploadLimit.allowed) return rateLimitedResponse(uploadLimit.retryAfterMs);
 
     // Check user's Telegram connection
     stage = "telegram-connection-check";

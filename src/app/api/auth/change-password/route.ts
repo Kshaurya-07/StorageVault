@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser, hashPassword, verifyPassword, signSessionToken, getCookieSettings } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,18 @@ export async function POST(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized. Please sign in." }, { status: 401 });
     }
+
+    // Rate limit: 5 attempts/hour per user. The current password is
+    // verified on this endpoint, so without a cap a stolen session could
+    // be used to guess it without limit; 5/hr still allows genuine
+    // retries after a typo. Keyed on the user (the session is the
+    // credential here), not the IP.
+    const pwLimit = await checkRateLimit(
+      `auth:changepw:user:${session.userId}`,
+      5,
+      60 * 60 * 1000
+    );
+    if (!pwLimit.allowed) return rateLimitedResponse(pwLimit.retryAfterMs);
 
     const body = await req.json();
     const { currentPassword, newPassword } = body;

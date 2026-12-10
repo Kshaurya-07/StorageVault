@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { executeAiSearch } from "@/lib/ai/aiSearchEngine";
 import { translateSearchQuery } from "@/lib/ai/translateQuery";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 /**
  * POST /api/ai/search
@@ -21,6 +22,17 @@ export async function POST(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 60 searches/10 min per user. Each search can trigger a
+    // Google Gemini translation call plus DB queries, so the bucket is
+    // tighter than plain reads — 6/min sustained is far above
+    // interactive use while capping API-cost abuse.
+    const searchLimit = await checkRateLimit(
+      `ai:search:user:${session.userId}`,
+      60,
+      10 * 60 * 1000
+    );
+    if (!searchLimit.allowed) return rateLimitedResponse(searchLimit.retryAfterMs);
 
     const { query } = await req.json();
     if (!query || typeof query !== "string") {

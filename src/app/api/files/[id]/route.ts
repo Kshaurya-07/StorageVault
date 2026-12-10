@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { getTelegramService } from "@/lib/telegram/telegramService";
 import { decryptData } from "@/lib/crypto";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 /**
  * GET /api/files/[id]
@@ -18,6 +19,15 @@ export async function GET(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 300 requests/10 min per user. Cheap single-file read;
+    // generous so detail views never trip it.
+    const getLimit = await checkRateLimit(
+      `files:get:user:${session.userId}`,
+      300,
+      10 * 60 * 1000
+    );
+    if (!getLimit.allowed) return rateLimitedResponse(getLimit.retryAfterMs);
 
     const file = await prisma.file.findFirst({
       where: {
@@ -69,6 +79,15 @@ export async function PATCH(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 120 updates/10 min per user. Rename/favorite toggles
+    // are small DB writes the UI fires often; the bucket stays generous.
+    const patchLimit = await checkRateLimit(
+      `files:patch:user:${session.userId}`,
+      120,
+      10 * 60 * 1000
+    );
+    if (!patchLimit.allowed) return rateLimitedResponse(patchLimit.retryAfterMs);
 
     const body = await req.json();
     const { displayFilename, isFavorite } = body;
@@ -125,6 +144,16 @@ export async function DELETE(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 60 deletes/10 min per user. Each delete is a Telegram
+    // API call plus a DB delete; 60/10min still allows bulk-delete
+    // sessions while capping destructive floods.
+    const deleteLimit = await checkRateLimit(
+      `files:delete:user:${session.userId}`,
+      60,
+      10 * 60 * 1000
+    );
+    if (!deleteLimit.allowed) return rateLimitedResponse(deleteLimit.retryAfterMs);
 
     const file = await prisma.file.findFirst({
       where: {

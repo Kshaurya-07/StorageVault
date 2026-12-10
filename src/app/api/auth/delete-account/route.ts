@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser, getCookieSettings, verifyPassword } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -8,6 +9,16 @@ export async function DELETE(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 5 attempts/hour per user. Deletion is irreversible and
+    // password-confirmed, so the cap only needs to allow a few retries
+    // while blocking repeated guessing of the confirmation password.
+    const delLimit = await checkRateLimit(
+      `auth:delete:user:${session.userId}`,
+      5,
+      60 * 60 * 1000
+    );
+    if (!delLimit.allowed) return rateLimitedResponse(delLimit.retryAfterMs);
 
     // Destructive and irreversible: require password re-confirmation so a
     // briefly-stolen session cookie alone cannot wipe the account.

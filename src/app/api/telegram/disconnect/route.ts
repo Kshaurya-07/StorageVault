@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { decryptData } from "@/lib/crypto";
 import { getTelegramService } from "@/lib/telegram/telegramService";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +11,17 @@ export async function POST(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 10 disconnects/hour per user. Disconnect revokes the
+    // MTProto session on Telegram's servers and wipes the local
+    // connection — a once-in-a-while action, so 10/hr allows retries
+    // while blocking session-churn abuse.
+    const discLimit = await checkRateLimit(
+      `tg:disconnect:user:${session.userId}`,
+      10,
+      60 * 60 * 1000
+    );
+    if (!discLimit.allowed) return rateLimitedResponse(discLimit.retryAfterMs);
 
     const conn = await prisma.telegramConnection.findUnique({
       where: { userId: session.userId },

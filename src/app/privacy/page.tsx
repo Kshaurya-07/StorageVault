@@ -42,7 +42,7 @@ export default function PrivacyPage() {
       icon: Cpu,
       title: "Ephemeral AI Processing",
       description:
-        "AI queries are processed on demand into database filters. There is no persistent cross-session conversational memory, no persistent user profiling, and no autonomous background scanning.",
+        "AI queries are processed on demand into database filters. Non-English search queries may be sent to Google Gemini for translation only. There is no persistent cross-session conversational memory, no persistent user profiling, and no autonomous background scanning.",
     },
     {
       icon: ShieldCheck,

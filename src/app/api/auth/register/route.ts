@@ -37,6 +37,19 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = email.toLowerCase().trim();
 
+    // Per-email cap: 3 registrations/hour per email (same pattern as
+    // login's per-email throttle). Registration is a once-per-user action,
+    // so 3/hr allows a couple of retries while stopping one address from
+    // being re-registered in a loop; combined with the per-IP cap — now
+    // keyed on the proxy-appended IP, not the spoofable first
+    // X-Forwarded-For entry — it closes the rotation bypass.
+    const emailLimit = await checkRateLimit(
+      `register:email:${normalizedEmail}`,
+      3,
+      60 * 60 * 1000
+    );
+    if (!emailLimit.allowed) return rateLimitedResponse(emailLimit.retryAfterMs);
+
     // Check if user already exists
     const existing = await prisma.user.findUnique({
       where: { email: normalizedEmail },

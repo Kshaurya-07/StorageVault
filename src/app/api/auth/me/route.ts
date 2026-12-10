@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { isTelegramConnected } from "@/lib/telegram/connectionStatus";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,17 @@ export async function GET(req: NextRequest) {
     if (!session) {
       return NextResponse.json({ authenticated: false }, { status: 401 });
     }
+
+    // Rate limit: 300 requests/10 min per user. Hit on every page load
+    // and navigation (session check), so the bucket is generous and
+    // normal use never trips it. Unauthenticated requests return 401
+    // before this check and are not counted.
+    const meLimit = await checkRateLimit(
+      `auth:me:user:${session.userId}`,
+      300,
+      10 * 60 * 1000
+    );
+    if (!meLimit.allowed) return rateLimitedResponse(meLimit.retryAfterMs);
 
     const user = await prisma.user.findUnique({
       where: { id: session.userId },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { checkRateLimit, rateLimitedResponse } from "@/lib/rateLimit";
 
 export async function POST(
   req: NextRequest,
@@ -11,6 +12,15 @@ export async function POST(
     if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    // Rate limit: 120 tag operations/10 min per user. Small DB writes
+    // the UI fires per click; generous so normal tagging never trips it.
+    const tagLimit = await checkRateLimit(
+      `files:tags:user:${session.userId}`,
+      120,
+      10 * 60 * 1000
+    );
+    if (!tagLimit.allowed) return rateLimitedResponse(tagLimit.retryAfterMs);
 
     const { tag, action } = await req.json();
     if (!tag || typeof tag !== "string") {
