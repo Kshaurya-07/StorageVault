@@ -267,9 +267,17 @@ async function handleUpload(req: NextRequest) {
       parsed = await parseMultipartUpload(req);
     } catch (err: any) {
       if (err instanceof UploadParseError) {
-        // FILE_TOO_LARGE / NO_FILE / BAD_REQUEST all map to 400 with a safe
-        // client-facing message (same shape the frontend already handles).
-        return NextResponse.json({ error: err.message }, { status: 400 });
+        // Map codes to fixed client strings; the raw message stays in the
+        // server log only (busboy text can include request fragments).
+        // Same pattern as chunks/_lib.ts chunkedErrorResponse.
+        console.error("[upload] parse error:", err.message);
+        const message =
+          err.code === "NO_FILE"
+            ? "No file provided."
+            : err.code === "FILE_TOO_LARGE"
+              ? "File size exceeds the maximum allowed size."
+              : "Failed to parse upload.";
+        return NextResponse.json({ error: message }, { status: 400 });
       }
       throw err;
     }
