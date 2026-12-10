@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import prisma from "@/lib/db";
 import { hashPassword, getJwtSecret } from "@/lib/auth";
 import { checkRateLimit, getClientIp, rateLimitedResponse } from "@/lib/rateLimit";
-import { sendPasswordResetEmail, isSmtpConfigured } from "@/lib/mailer";
+import { sendPasswordResetEmail } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,10 @@ export const dynamic = "force-dynamic";
  * 1. Step 1 (Request link): User submits email -> generates ephemeral 15-minute cryptographically signed reset token.
  * 2. Step 2 (Execute reset): User submits { token, newPassword } -> token is verified before updating password.
  * Prevents account takeover and email enumeration attacks.
+ *
+ * The reset token/URL is NEVER logged and NEVER returned in any response:
+ * anyone who can read server logs or intercept the response could otherwise
+ * take over the account. The link is delivered by email only.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -21,6 +26,17 @@ export async function POST(req: NextRequest) {
 
     // STEP 2: Execute password reset using verified token
     if (token) {
+      // Rate limit: 10 attempts/hour per IP. The token itself is a
+      // single-use, 15-minute, server-signed JWT bound to tokenVersion,
+      // so guessing it is already infeasible — this is defense-in-depth
+      // against hammering the reset endpoint.
+      const step2Limit = await checkRateLimit(
+        `pwreset-step2:ip:${getClientIp(req)}`,
+        10,
+        60 * 60 * 1000
+      );
+      if (!step2Limit.allowed) return rateLimitedResponse(step2Limit.retryAfterMs);
+
       if (!newPassword || typeof newPassword !== "string" || newPassword.length < 8) {
         return NextResponse.json(
           { error: "New password must be at least 8 characters long." },
@@ -116,6 +132,8 @@ export async function POST(req: NextRequest) {
 
     // Generate signed, 15-minute expiration reset token, bound to the current
     // tokenVersion so it becomes single-use once the password is reset.
+    // A random jti makes every token unique even if two are issued in the
+    // same second for the same user.
     const resetToken = await new SignJWT({
       userId: user.id,
       email: user.email,
@@ -124,49 +142,59 @@ export async function POST(req: NextRequest) {
     })
       .setProtectedHeader({ alg: "HS256" })
       .setIssuedAt()
+      .setJti(randomUUID())
       .setExpirationTime("15m")
       .sign(getJwtSecret());
 
-    const isDev = process.env.NODE_ENV !== "production";
-
-    // Build the absolute reset URL for the email. Dev keeps the old
-    // relative-URL behavior in the JSON response for local testing.
+    // Build the absolute reset URL for the email. It is passed to the mailer
+    // only — it is never logged and never returned in a response.
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(
       /\/$/,
       ""
     );
     const absoluteResetUrl = `${appUrl}/forgot-password?token=${resetToken}`;
 
-    // Send the reset email when SMTP is configured; otherwise log the link
-    // server-side so local dev still works without a mail server.
+    // Send the reset email. If SMTP is not configured the email cannot be
+    // delivered: in production that is a misconfiguration, so fail loudly
+    // with a generic 500 (no token/URL anywhere); in dev, warn and report
+    // that email is unavailable. The token is never logged as a fallback.
     let emailSent = false;
     try {
       const result = await sendPasswordResetEmail(user.email, absoluteResetUrl);
       emailSent = result.sent;
       if (!result.sent) {
-        console.log(
-          `[forgot-password] SMTP not configured — reset link for ${user.email}: ${absoluteResetUrl}`
+        if (process.env.NODE_ENV === "production") {
+          console.error(
+            "[forgot-password] SMTP is not configured — password-reset email could not be sent."
+          );
+          return NextResponse.json(
+            { error: "Email service is unavailable. Please try again later." },
+            { status: 500 }
+          );
+        }
+        console.warn(
+          "[forgot-password] SMTP is not configured — password-reset email was not sent. Set SMTP_HOST to enable password resets."
         );
       }
     } catch (mailError: any) {
-      // Never fail the request on mailer errors; log and keep the generic
-      // success response (token logic is untouched and still valid).
+      // A mailer failure in production is the same misconfiguration as
+      // SMTP-unset: fail loudly with a generic 500 (no token/URL anywhere).
+      // In dev, log and keep the generic success response (token logic is
+      // untouched and still valid).
       console.error("Failed to send password-reset email:", mailError?.message || mailError);
+      if (process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          { error: "Email service is unavailable. Please try again later." },
+          { status: 500 }
+        );
+      }
     }
 
     return NextResponse.json({
       success: true,
       message: emailSent
         ? "Password reset instructions have been sent to your email."
-        : "Password reset instructions have been generated.",
-      // Include token and URL in dev mode for testing without an external mailer service
-      ...(isDev
-        ? {
-            resetToken,
-            resetUrl: `/forgot-password?token=${resetToken}`,
-            smtpConfigured: isSmtpConfigured(),
-          }
-        : {}),
+        : "Password reset is unavailable because email is not configured on this server.",
     });
   } catch (error: any) {
     console.error("Forgot password error:", error);

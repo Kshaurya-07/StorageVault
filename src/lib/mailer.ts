@@ -2,9 +2,10 @@ import nodemailer from "nodemailer";
 
 /**
  * SMTP configuration is env-only — never hardcode credentials.
- * When SMTP_HOST is unset, sending is a no-op returning { sent: false } and
- * the caller falls back to logging the reset link server-side, so local
- * development works without a mail server.
+ * When SMTP_HOST is unset, sending is a no-op returning { sent: false }.
+ * The reset URL/token must NEVER be logged anywhere (not even server-side):
+ * anyone with log access could use it to take over the account. Callers
+ * must fail loudly instead of logging the link as a fallback.
  */
 export function isSmtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST);
@@ -30,8 +31,10 @@ function buildTransporter() {
 
 /**
  * Sends the password-reset email. Returns { sent: true } on success,
- * { sent: false } when SMTP is not configured (caller should log the link).
+ * { sent: false } when SMTP is not configured.
  * Throws on transport/auth failures so the caller can log them.
+ * NOTE: the reset URL is only ever sent to the recipient's inbox — it must
+ * never be written to logs or returned in an API response.
  */
 export async function sendPasswordResetEmail(
   to: string,

@@ -3,7 +3,7 @@
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Mail, Lock, ArrowLeft, CheckCircle2, AlertCircle, Loader2, KeyRound } from "lucide-react";
+import { Mail, Lock, ArrowLeft, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import VaultEmblem3D from "@/components/3d/VaultEmblem3D";
 
 function ForgotPasswordContent() {
@@ -14,14 +14,12 @@ function ForgotPasswordContent() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [devResetUrl, setDevResetUrl] = useState<string | null>(null);
   const [status, setStatus] = useState<{ success?: boolean; message?: string } | null>(null);
 
   const handleRequestReset = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setStatus(null);
-    setDevResetUrl(null);
 
     try {
       const res = await fetch("/api/auth/forgot-password", {
@@ -36,9 +34,6 @@ function ForgotPasswordContent() {
           success: true,
           message: data.message || "Password reset instructions have been processed.",
         });
-        if (data.resetUrl) {
-          setDevResetUrl(data.resetUrl);
-        }
       } else {
         setStatus({ success: false, message: data.error || "Failed to process request." });
       }
@@ -126,24 +121,6 @@ function ForgotPasswordContent() {
                 <AlertCircle className="w-4 h-4 shrink-0 text-[#ff4d1c]" />
               )}
               <span>{status.message}</span>
-            </div>
-          )}
-
-          {devResetUrl && (
-            <div className="mb-6 p-3.5 rounded-xl bg-[#0e0e10] border border-[#222226] text-xs text-[#cfcfd4] space-y-2 font-mono">
-              <div className="flex items-center gap-1.5 font-medium text-[#f2f0ee]">
-                <KeyRound className="w-3.5 h-3.5 text-[#ff4d1c]" />
-                <span>Local Dev Reset Link:</span>
-              </div>
-              <p className="text-xs text-[#7d7d85]">
-                Because no SMTP server is configured in dev, click below:
-              </p>
-              <Link
-                href={devResetUrl}
-                className="inline-block text-[#ff4d1c] hover:underline text-xs break-all"
-              >
-                {devResetUrl}
-              </Link>
             </div>
           )}
 
