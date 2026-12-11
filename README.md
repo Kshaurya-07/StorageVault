@@ -1,5 +1,7 @@
 # StorageVault
 
+**Live app:** https://storagevault-jl2g.onrender.com/
+
 A private cloud drive built on your own Telegram account. Each user connects their own Telegram account, and files are stored in that account's private Saved Messages — not in a shared bot or group chat.
 
 > Storage capacity and behaviour are subject to Telegram's API and account limits. StorageVault does not guarantee storage independent of those limits.
@@ -61,7 +63,7 @@ Step by step, this is what using StorageVault looks like.
 - Background upload queue — uploads keep running if the upload dialog is closed, with a floating progress indicator
 - Filtered views for documents, images, videos, audio, and archives
 - Favorites and recent uploads
-- AI-assisted natural-language search
+- AI-assisted natural-language search, in any language — ask in Hindi, Hinglish, Tamil, Bengali, or English
 - Storage analytics by category and timeline
 - Account settings, including Telegram session management and account deletion
 - A privacy page describing the security model
@@ -89,7 +91,7 @@ The interface uses a monochrome black-and-white theme with 3D visual elements.
 
 ## AI Search
 
-Search your files in plain language.
+Search your files in plain language, in any language you are comfortable with — Hindi, Hinglish, Tamil, Bengali, English, and more. StorageVault understands the query and shows you what it understood, so you can confirm it searched for the right thing.
 
 | Example query | Result |
 | --- | --- |
