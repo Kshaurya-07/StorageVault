@@ -8,7 +8,7 @@ A private cloud drive built on your own Telegram account. Each user connects the
 
 ## What it does
 
-StorageVault gives you a private cloud drive using the Telegram account you already own. Create an account, connect your Telegram, and upload your files — they live in your personal Saved Messages, and only you can see them.
+StorageVault gives you a private cloud drive using the Telegram account you already own. Create an account, connect your Telegram, and upload your files — they live in your personal Saved Messages, and every search and listing is scoped to your account.
 
 ## Screenshots
 
@@ -104,7 +104,10 @@ Your queries and file metadata are never used for model training, and search res
 
 ## Privacy & Security
 
-Your files live in your own Telegram account. Sessions are encrypted, passwords are securely hashed, and one user can never access another user's files.
+- Your files live in your own Telegram Saved Messages. StorageVault keeps an index — names, sizes, tags, and message IDs — so it can search and sort your files; it does not keep a second copy of the files themselves.
+- Files pass through server memory between your browser and Telegram and are not saved to disk. They are not end-to-end encrypted.
+- Your Telegram session is encrypted with AES-256-GCM at rest, passwords are stored with salted hashing, and every query is scoped to your account, so one user cannot access another user's files.
+- You can delete your account from Settings. Your records and sessions are wiped; your files stay in your Telegram account.
 
 ## Author
 
