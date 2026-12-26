@@ -1,6 +1,8 @@
 # StorageVault
 
-**Live app:** https://storagevault-jl2g.onrender.com/
+> **Note:** The StorageVault landing page is currently under maintenance. To use StorageVault directly, go to the login page: https://storagevault-jl2g.onrender.com/login
+>
+> The hosted app is temporarily unavailable for the rest of December 2026 and is expected to be back at the start of January 2027, so the link above will start working again then.
 
 A private cloud drive built on your own Telegram account. Each user connects their own Telegram account, and files are stored in that account's private Saved Messages — not in a shared bot or group chat.
 
