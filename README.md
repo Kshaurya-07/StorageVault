@@ -1,6 +1,6 @@
 # StorageVault
 
-> **Note:** StorageVault is currently under maintenance and temporarily unavailable. It is expected to be back at the start of January 2027.
+> **Note:** StorageVault is currently under maintenance and temporarily unavailable. It is expected to be back at the start of January 2027. Sorry for the inconvenience.
 
 A private cloud drive built on your own Telegram account. Each user connects their own Telegram account, and files are stored in that account's private Saved Messages — not in a shared bot or group chat.
 
