@@ -109,6 +109,10 @@ Your queries and file metadata are never used for model training, and search res
 - Your Telegram session is encrypted with AES-256-GCM at rest, passwords are stored with salted hashing, and every query is scoped to your account, so one user cannot access another user's files.
 - You can delete your account from Settings. Your records and sessions are wiped; your files stay in your Telegram account.
 
+## While StorageVault is under maintenance
+
+Your files are not locked inside StorageVault. They live in your own Telegram account's Saved Messages, so you can open Telegram and reach them there directly at any time — including while StorageVault itself is temporarily unavailable. When StorageVault is back, sign in with the same account and your files, tags, and favorites will be organised just as you left them.
+
 ## Author
 
 Kumar Shaurya — https://github.com/Kshaurya-07
